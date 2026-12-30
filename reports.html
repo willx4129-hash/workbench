@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>周报/月报 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .rpt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+  .rpt-bar .range{font-size:13px;font-weight:700;color:#1F2937;padding:0 4px}
+  .tabs{display:flex;gap:6px;margin:16px 0 10px}
+  .tabs button{border:1px solid var(--line);background:#fff;color:#475569;border-radius:8px;padding:7px 14px;font-size:12.5px;cursor:pointer}
+  .tabs button.on{background:#8C1D2F;color:#fff;border-color:#8C1D2F}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpi:before{display:none}
+  .kpi{position:relative;display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;font-family:var(--font);box-shadow:none;transition:border-color .16s,box-shadow .16s,transform .16s}
+  .kpi:hover{border-color:#D9D4CA;box-shadow:0 5px 16px rgba(32,37,43,.06);transform:translateY(-1px)}
+  .kpi.on{border-color:var(--brand);background:#FFFBFC;box-shadow:0 0 0 1px var(--brand)}
+  .kpi .n{display:block;font-size:24px;font-weight:800;color:#1F2937;line-height:1.15;font-variant-numeric:tabular-nums}
+  .kpi .l{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748B;margin-top:3px}
+  .kpi .l:before{content:"";width:6px;height:6px;border-radius:50%;background:#CBD5E1;flex:none}
+  .kpi.green .l:before{background:#2F7D5A}.kpi.amber .l:before{background:#B7791F}.kpi.red .l:before{background:#B4424E}
+  .kpi .k-arrow{position:absolute;right:12px;top:10px;color:#CBD5E1;font-size:15px;opacity:.35;transition:.15s}
+  .kpi:hover .k-arrow,.kpi.on .k-arrow{opacity:1;color:var(--brand)}
+  .kpi.on .l{color:var(--brand);font-weight:700}
+  .drill-card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:14px 16px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+  .drill-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .drill-head h2{margin:0;font-size:15px;color:#1F2937;display:flex;align-items:center;gap:7px}
+  .drill-count{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:1px 7px}
+  .drill-desc{font-size:11px;color:#94A3B8;margin-top:3px}
+  .drill-list{max-height:340px;overflow:auto;border-top:1px solid var(--line2)}
+  .drill-item{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line2);cursor:pointer}
+  .drill-item:hover{background:#FCFBF7}
+  .drill-item:last-child{border-bottom:0}
+  .di-main{min-width:0;flex:1}
+  .di-name{font-size:12px;font-weight:600;color:#1F2937;line-height:1.4}
+  .di-seq{display:inline-block;min-width:24px;color:#94A3B8;font-weight:500;margin-right:4px}
+  .di-meta{font-size:10.5px;color:#94A3B8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-status{flex:none}
+  .drill-divider{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#B0BAC9;font-size:10px}
+  .drill-divider:before,.drill-divider:after{content:"";flex:1;border-top:1px dashed #D8D2C6}
+  .drill-divider span{white-space:nowrap}
+  .rpt-table{width:100%;border-collapse:collapse;font-size:12px}
+  .rpt-table th{background:#F8FAFC;color:#475569;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .rpt-table td{padding:6px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+  .rpt-table .nm{font-weight:600;color:#1F2937;min-width:220px}
+  .rpt-table .sub{font-size:10.5px;color:#94A3B8;margin-top:1px}
+  .rpt-table input[type=date],.rpt-table input[type=text],.rpt-table select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px;font-family:var(--font);color:#1F2937;background:#fff;outline:none}
+  .rpt-table input[type=text]{width:100%;min-width:150px}
+  .rpt-empty{padding:14px;color:#94A3B8;font-size:12px}
+  .rpt-stage-row{cursor:pointer}
+  .rpt-stage-row:hover td{background:#F8FAFC}
+  .rpt-stage-row .caret{display:inline-block;width:13px;color:#64748B;transition:transform .15s ease}
+  .rpt-stage-row.open .caret{transform:rotate(90deg)}
+  .rpt-stage-detail td{background:#FCFDFE;padding:8px 10px!important}
+  .stage-task-head{display:grid;grid-template-columns:1fr 86px 140px 88px;gap:8px;padding:2px 6px 4px;font-size:10px;color:#94A3B8;font-weight:600}
+  .stage-task-list{display:flex;flex-direction:column;gap:3px;max-height:280px;overflow:auto}
+  .stage-task{display:grid;grid-template-columns:1fr 86px 140px 88px;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;font-size:11.5px;cursor:pointer}
+  .stage-task:hover{background:#EEF2F7}
+  .stage-task .st-name{font-weight:600;color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stage-task .st-status{white-space:nowrap}
+  .stage-task .st-owner,.stage-task .st-date{color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:700px){.stage-task-head{grid-template-columns:1fr 80px}.stage-task-head span:nth-child(3),.stage-task-head span:nth-child(4){display:none}.stage-task{grid-template-columns:1fr 80px}.stage-task .st-owner,.stage-task .st-date{display:none}}
+  .kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+  .kcol{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:180px}
+  .kcol h3{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:6px}
+  .kcol .cnt{font-size:10.5px;color:#64748B;font-weight:400}
+  .kcard{background:#fff;border:1px solid var(--line);border-left:3px solid #94A3B8;border-radius:8px;padding:8px 9px;margin-bottom:7px;cursor:pointer}
+  .kcard:hover{border-color:#C7D2E0;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .kcard .t{font-size:12px;font-weight:700;color:#1F2937;line-height:1.35}
+  .kcard .m{font-size:10.5px;color:#64748B;margin-top:3px}
+  .kcard .tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+  .kcard .tag{font-size:9.5px;background:#EEF2F7;border-radius:4px;padding:1px 5px;color:#475569}
+  .print-only{display:none}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kanban{grid-template-columns:1fr}}
+  @media print{.topbar,.rpt-bar,.tabs,.no-print{display:none!important}.page{padding:0}.card{break-inside:avoid}.print-only{display:block}}
+</style>
+<style id="ui-refresh-mobile">
+  @media(max-width:760px){
+    #reportView .card,#boardView .card,.drill-card{overflow-x:auto}
+    .rpt-bar{gap:6px}
+    .drill-head{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero" style="padding:20px 24px">
+    <div class="hero-row">
+      <div><h1 style="font-size:21px">周报 / 月报 / 例会看板</h1><div class="sub">从当前项目自动汇总；可直接填写实际完成、状态、备注，保存后计划表同步更新。</div></div>
+      <div class="hero-dates">
+        <div class="hero-date"><div class="k">当前项目</div><div class="v" id="proj-name">—</div></div>
+        <div class="hero-date"><div class="k">任务口径</div><div class="v" id="scope">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rpt-bar no-print">
+    <select id="mode" class="input" style="width:96px"><option value="week">周报</option><option value="month">月报</option></select>
+    <button class="btn" id="prev">‹ 上期</button>
+    <button class="btn" id="cur">本期</button>
+    <button class="btn" id="next">下期 ›</button>
+    <span class="range" id="range-label">—</span>
+    <span style="flex:1"></span>
+    <button class="btn" onclick="window.print()">打印</button>
+    <button class="btn" id="csv">导出CSV</button>
+  </div>
+
+  <div class="tabs no-print">
+    <button data-tab="report" class="on">周报/月报填报</button>
+    <button data-tab="board">例会看板</button>
+  </div>
+
+  <div id="reportView">
+    <div class="kpis" id="kpis"></div>
+    <div class="drill" id="drill" hidden></div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><h2>阶段汇总</h2><span class="hint">点阶段行展开对应任务</span></div>
+      <div id="byStage"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><h2>本期完成</h2><span class="hint">实际完成在本期内的任务</span></div>
+      <div id="doneList"></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><h2>本期应完成未完成</h2><span class="hint">计划完成在本期内、尚未完成</span></div>
+      <div id="dueList"></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><h2>下期到期</h2><span class="hint">计划完成在下期内、尚未完成</span></div>
+      <div id="nextList"></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><h2>进行中 / 风险</h2><span class="hint">按计划完成日排序；可直接填写进展</span></div>
+      <div id="activeList"></div>
+    </div>
+  </div>
+
+  <div id="boardView" style="display:none">
+    <div class="kanban" id="kanban"></div>
+    <div class="small muted no-print" style="margin-top:8px">点击卡片可打开右侧任务详情；看板按当前周期自动归类。</div>
+  </div>
+  <footer class="footer"><div>数据来源：当前工作台项目 · 技术条线项目管理进度计划表</div><div>报表口径：计划完成 / 实际完成 / 状态</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM,esc,fmt,today}=window.PMU;
+  PMU.renderHeader('reports.html');
+  document.querySelectorAll('.nav a[href="merge.html"],.nav a[href="review.html"]').forEach(a=>a.remove());
+  const S=window.Store;
+  const $=s=>document.querySelector(s);
+  const D=s=>{const p=String(s).slice(0,10).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));};
+  const iso=d=>d.toISOString().slice(0,10);
+  const addDays=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);};
+  const monday=s=>{const d=D(s);const w=d.getUTCDay()||7;return addDays(s,1-w);};
+  const monthStart=s=>String(s).slice(0,7)+'-01';
+  const monthEnd=s=>{const d=D(s);d.setUTCMonth(d.getUTCMonth()+1,0);return iso(d);};
+  const nextMonth=s=>{const d=D(s);d.setUTCMonth(d.getUTCMonth()+1,1);return iso(d);};
+  const prevMonth=s=>{const d=D(s);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-1);return iso(d);};
+
+  let mode='week', anchor=today(), activeKpi=null, kpiData={};
+  function range(){
+    if(mode==='week'){const start=monday(anchor);return {start,end:addDays(start,6)};}
+    return {start:monthStart(anchor),end:monthEnd(anchor)};
+  }
+  function shift(dir){
+    if(mode==='week') anchor=addDays(anchor,dir*7);
+    else anchor=dir>0?nextMonth(anchor):prevMonth(anchor);
+    renderAll();
+  }
+  function nextRange(){
+    const r=range(), s=addDays(r.end,1);
+    if(mode==='week') return {start:s,end:addDays(s,6)};
+    return {start:s,end:monthEnd(s)};
+  }
+  function inRange(d,s,e){ return !!d && d>=s && d<=e; }
+  const isDone=t=>['done'].includes(t.status);
+  const isNa=t=>t.status==='na';
+  const isOpen=t=>!isDone(t)&&!isNa(t);
+  const rows=arr=>arr.length?`<table class="rpt-table"><thead><tr>
+      <th style="width:46px">序号</th><th>任务</th><th style="width:96px">阶段</th><th style="width:120px">专业</th><th style="width:120px">责任人</th>
+      <th style="width:98px">计划完成</th><th style="width:118px">实际完成</th><th style="width:92px">状态</th><th>备注/本期进展</th></tr></thead><tbody>
+      ${arr.map(t=>`<tr data-id="${t.id}">
+        <td class="seq">${esc(t.seq||'')}</td>
+        <td><div class="nm">${esc(t.name)}</div><div class="sub">${esc(t.chapterName||t.stageName||'')}${t.optional?' · 如适用':''}</div></td>
+        <td class="small">${esc(t.stageName||'')}</td>
+        <td class="small">${esc((t.disciplines||[]).join('、'))}</td>
+        <td class="small">${esc(t.owner||'—')}</td>
+        <td class="small">${fmt(t.end)}</td>
+        <td><input type="date" data-f="actual" value="${t.actual||''}"></td>
+        <td><select data-f="status">${[['auto','自动'],['notstarted','未开始'],['ongoing','进行中'],['done','已完成'],['overdue','已到期未报'],['delayed','延期完成'],['na','不适用'],['unscheduled','待排期']].map(([k,v])=>`<option value="${k}" ${((t.statusManual?t.status:'auto')===k)?'selected':''}>${v}</option>`).join('')}</select></td>
+        <td><input type="text" data-f="remark" value="${esc(t.remark||'')}" placeholder="填本周进展/卡点/需协调"></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="rpt-empty">本期没有符合条件的任务。</div>';
+
+  function summarize(arr,keyFn){
+    const m=new Map();
+    arr.forEach(t=>{
+      const keys=keyFn(t);
+      (Array.isArray(keys)?keys:[keys]).filter(Boolean).forEach(k=>{
+        if(!m.has(k)) m.set(k,{total:0,done:0,overdue:0,open:0});
+        const x=m.get(k); x.total++; if(isDone(t))x.done++; if(['overdue','delayed'].includes(t.status))x.overdue++; if(isOpen(t))x.open++;
+      });
+    });
+    return m;
+  }
+  function stageTasksHtml(arr){
+    if(!arr.length) return '<div class="rpt-empty">本期该阶段没有任务。</div>';
+    return `<div class="stage-task-head"><span>任务</span><span>状态</span><span>责任人</span><span>计划完成</span></div><div class="stage-task-list">${arr.map(t=>`<div class="stage-task" onclick="PMU.openTask('${t.id}')">
+      <span class="st-name">${esc(t.seq?t.seq+' · ':'')}${esc(t.name)}</span>
+      <span class="st-status">${window.PMU.statusBadge?PMU.statusBadge(t):esc(t.statusLabel||'')}</span>
+      <span class="st-owner">${esc(t.owner||'—')}</span>
+      <span class="st-date">${fmt(t.end)}</span>
+    </div>`).join('')}</div>`;
+  }
+  function summaryTable(map,label,tasksByKey){
+    const keys=[...map.keys()];
+    if(!keys.length) return '<div class="rpt-empty">暂无数据。</div>';
+    const order=new Map(PM.stages.map((s,i)=>[s.name,i]));
+    keys.sort((a,b)=>(order.get(a)??999)-(order.get(b)??999));
+    return `<table class="rpt-table"><thead><tr><th>${label}</th><th style="width:80px">任务</th><th style="width:80px">已完成</th><th style="width:80px">未完成</th><th style="width:80px">到期/延期</th></tr></thead><tbody>
+      ${keys.map(k=>{const x=map.get(k);return `<tr class="rpt-stage-row" data-stage="${esc(k)}"><td><span class="caret">▸</span>${esc(k)}</td><td>${x.total}</td><td>${x.done}</td><td>${x.open}</td><td>${x.overdue}</td></tr><tr class="rpt-stage-detail" data-stage="${esc(k)}" style="display:none"><td colspan="5">${stageTasksHtml((tasksByKey&&tasksByKey.get(k))||[])}</td></tr>`;}).join('')}
+    </tbody></table>`;
+  }
+
+  function kpi(key,n,l,cls){
+    return `<button type="button" class="kpi ${cls||''} ${activeKpi===key?'on':''}" data-kpi="${key}" aria-pressed="${activeKpi===key}" title="点击在阶段汇总上方展开 / 收起对应明细">
+      <span class="k-arrow">›</span><span class="n">${n}</span><span class="l">${l}</span>
+    </button>`;
+  }
+  const KPI_META={
+    done:{title:'本期完成',desc:'实际完成在本期内的任务'},
+    due:{title:'本期应完成未完成',desc:'计划完成在本期内、尚未完成'},
+    next:{title:'下期到期',desc:'计划完成在下期内、尚未完成'},
+    overdue:{title:'已到期 / 延期',desc:'当前状态为已到期未报或延期完成'},
+    ongoing:{title:'进行中',desc:'当前状态为进行中'},
+    all:{title:'当前任务总数',desc:'当前项目全部任务；点击行打开任务详情'}
+  };
+  function drillList(arr){
+    if(!arr.length) return '<div class="rpt-empty">该指标下暂无任务。</div>';
+    return `<div class="drill-list">${arr.map(t=>`<div class="drill-item" onclick="PMU.openTask('${t.id}')">
+      <div class="di-main"><div class="di-name">${t.seq?`<span class="di-seq">${esc(t.seq)}</span>`:''}${esc(t.name)}</div>
+      <div class="di-meta">${esc(t.stageName||'')}${t.owner?' · '+esc(t.owner):''} · 计划 ${fmt(t.end)}${t.actual?' · 实际 '+fmt(t.actual):''}</div></div>
+      <div class="di-status">${window.PMU.statusBadge?PMU.statusBadge(t):esc(t.statusLabel||'')}</div>
+    </div>`).join('')}</div>`;
+  }
+  function renderDrill(scroll){
+    const box=$('#drill');
+    if(!activeKpi||!kpiData[activeKpi]){ box.hidden=true; box.innerHTML=''; return; }
+    const meta=KPI_META[activeKpi], arr=kpiData[activeKpi];
+    box.innerHTML=`<div class="drill-card">
+      <div class="drill-head"><div><h2>${meta.title}<span class="drill-count">${arr.length}</span></h2><div class="drill-desc">${meta.desc}</div></div><button type="button" class="btn sm" data-drill-close>收起明细</button></div>
+      ${drillList(arr)}
+    </div>
+    <div class="drill-divider"><span>以上为临时展开明细 · 以下为常规汇总</span></div>`;
+    box.hidden=false;
+    if(scroll) setTimeout(()=>{ try{ box.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} },30);
+  }
+  function toggleKpi(key){
+    activeKpi=(activeKpi===key)?null:key;
+    document.querySelectorAll('#kpis .kpi').forEach(b=>{
+      const on=b.dataset.kpi===activeKpi;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',String(on));
+    });
+    renderDrill(!!activeKpi);
+  }
+  function activeTasks(){
+    return PM.tasks.filter(t=>isOpen(t)&&t.start&&t.start<=range().end).sort((a,b)=>(a.end||'9999').localeCompare(b.end||'9999'));
+  }
+  function setBlock(id,html){ $(id).innerHTML=html; }
+  function renderReport(){
+    const r=range(), n=nextRange();
+    $('#range-label').textContent=`${r.start} 至 ${r.end}`;
+    $('#proj-name').textContent=PM.project?.name||'—';
+    $('#scope').textContent=mode==='week'?'周报':'月报';
+    const done=PM.tasks.filter(t=>inRange(t.actual,r.start,r.end));
+    const dueUndone=PM.tasks.filter(t=>inRange(t.end,r.start,r.end)&&isOpen(t));
+    const nextDue=PM.tasks.filter(t=>inRange(t.end,n.start,n.end)&&isOpen(t));
+    const overdue=PM.tasks.filter(t=>['overdue','delayed'].includes(t.status));
+    const ongoing=PM.tasks.filter(t=>t.status==='ongoing');
+    const active=activeTasks();
+    const byEnd=arr=>arr.slice().sort((a,b)=>String(a.end||'9999').localeCompare(String(b.end||'9999')));
+    kpiData={
+      done:byEnd(done), due:byEnd(dueUndone), next:byEnd(nextDue),
+      overdue:byEnd(overdue), ongoing:byEnd(ongoing),
+      all:[...PM.tasks].sort((a,b)=>(a.order||0)-(b.order||0))
+    };
+    setBlock('#kpis',[
+      kpi('done',done.length,'本期完成','green'),
+      kpi('due',dueUndone.length,'本期应完成未完成','amber'),
+      kpi('next',nextDue.length,'下期到期'),
+      kpi('overdue',overdue.length,'已到期/延期','red'),
+      kpi('ongoing',ongoing.length,'进行中'),
+      kpi('all',PM.tasks.length,'当前任务总数')
+    ].join(''));
+    renderDrill();
+    const uniqById=arr=>{const m=new Map();arr.forEach(t=>m.set(t.id,t));return [...m.values()];};
+    const scope=uniqById([...done,...dueUndone,...active,...overdue]);
+    const stageTasks=new Map();
+    scope.forEach(t=>{const k=t.stageName||'未分阶段';if(!stageTasks.has(k))stageTasks.set(k,[]);stageTasks.get(k).push(t);});
+    stageTasks.forEach(a=>a.sort((x,y)=>(x.end||'9999').localeCompare(y.end||'9999')));
+    const stageMap=summarize(scope,t=>t.stageName||'未分阶段');
+    setBlock('#byStage',summaryTable(stageMap,'阶段',stageTasks));
+    setBlock('#doneList',rows(done));
+    setBlock('#dueList',rows(dueUndone));
+    setBlock('#nextList',rows(nextDue));
+    setBlock('#activeList',rows(active));
+  }
+  function boardCard(t){
+    return `<div class="kcard" onclick="PMU.openTask('${t.id}')">
+      <div class="t">${esc(t.seq?t.seq+' · ':'')}${esc(t.name)}</div>
+      <div class="m">${esc(t.owner||'—')} · 计划 ${fmt(t.end)}</div>
+      <div class="tags">${(t.disciplines||[]).slice(0,3).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>
+    </div>`;
+  }
+  function renderBoard(){
+    const r=range(), n=nextRange();
+    const done=PM.tasks.filter(t=>inRange(t.actual,r.start,r.end));
+    const ongoing=PM.tasks.filter(t=>t.status==='ongoing');
+    const next=PM.tasks.filter(t=>inRange(t.end,n.start,n.end)&&isOpen(t));
+    const risk=PM.tasks.filter(t=>['overdue','delayed'].includes(t.status));
+    const col=(title,arr,color)=>`<div class="kcol"><h3>${title}<span class="cnt">${arr.length} 条</span></h3>${arr.map(t=>boardCard(t)).join('')||'<div class="rpt-empty">暂无</div>'}</div>`;
+    $('#kanban').innerHTML=col('本期完成',done)+col('进行中',ongoing)+col('下期到期',next)+col('风险/延期',risk);
+  }
+  function renderAll(){ renderReport(); renderBoard(); }
+  function patchTask(id,patch){
+    try{ S.updateTask(id,patch); }catch(e){ alert('保存失败：'+e.message); return; }
+    const y=window.scrollY; renderAll(); window.scrollTo(0,y);
+  }
+  document.addEventListener('change',e=>{
+    const el=e.target, tr=el.closest('tr[data-id]'); if(!tr) return;
+    const id=tr.dataset.id, f=el.dataset.f; if(!f) return;
+    if(f==='actual'){ patchTask(id,{actual:el.value||null,actualText:'',statusManual:false}); }
+    else if(f==='status'){
+      if(el.value==='auto') patchTask(id,{status:'auto',statusManual:false});
+      else patchTask(id,{status:el.value,statusManual:true});
+    }
+    else if(f==='remark'){ patchTask(id,{remark:el.value}); }
+  });
+  $('#byStage').addEventListener('click',e=>{
+    const row=e.target.closest('.rpt-stage-row'); if(!row) return;
+    const detail=row.nextElementSibling; if(!detail||!detail.classList.contains('rpt-stage-detail')) return;
+    const open=detail.style.display!=='none';
+    detail.style.display=open?'none':'table-row';
+    row.classList.toggle('open',!open);
+  });
+  $('#mode').addEventListener('change',e=>{mode=e.target.value;anchor=today();renderAll();});
+  $('#prev').onclick=()=>shift(-1); $('#next').onclick=()=>shift(1);
+  $('#cur').onclick=()=>{anchor=today();renderAll();};
+  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+    const board=b.dataset.tab==='board';
+    $('#reportView').style.display=board?'none':'block';
+    $('#boardView').style.display=board?'block':'none';
+  }));
+  $('#csv').onclick=()=>{
+    const r=range(), n=nextRange();
+    const head=['周期','序号','任务','阶段','专业','责任人','计划完成','实际完成','状态','备注'];
+    const arr=[...PM.tasks].sort((a,b)=>(a.order||0)-(b.order||0));
+    const csv=[head,...arr.map(t=>[`${r.start}~${r.end}`,t.seq,t.name,t.stageName,(t.disciplines||[]).join('、'),t.owner||'',fmt(t.end),t.actual?fmt(t.actual):'',t.statusLabel,t.remark||''])].map(row=>row.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${mode==='week'?'周报':'月报'}_${r.start}_${r.end}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  };
+  $('#kpis').addEventListener('click',e=>{
+    const b=e.target.closest('.kpi'); if(!b) return;
+    toggleKpi(b.dataset.kpi);
+  });
+  $('#drill').addEventListener('click',e=>{
+    if(e.target.closest('[data-drill-close]')) toggleKpi(activeKpi);
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>

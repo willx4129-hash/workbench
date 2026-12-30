@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检查清单 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero" style="padding:20px 24px">
+    <div class="hero-row">
+      <div><h1 style="font-size:21px">检查清单库</h1><div class="sub">会签交圈 · 四图核对 · 图审要点 · 样板评审 · 交付一房五验 · 报建证照</div></div>
+      <div class="hero-dates"><div class="hero-date"><div class="k">清单</div><div class="v" id="c-list">6</div></div><div class="hero-date"><div class="k">检查项</div><div class="v" id="c-items">—</div></div></div>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <div class="check-head">
+      <div><h2 id="l-name" style="margin:0;font-size:16px"></h2><div class="small muted" id="l-desc"></div></div>
+      <div class="check-actions">
+        <div class="check-progress"><i id="bar" style="width:0%"></i></div>
+        <div class="small" id="pct" style="white-space:nowrap;width:44px;text-align:right">0%</div>
+        <button class="btn sm" id="add-item">＋ 新增检查项</button>
+        <button class="btn sm" id="restore-items">恢复默认</button>
+        <button class="btn sm" id="reset">重置勾选</button>
+        <button class="btn sm" id="print">打印</button>
+      </div>
+    </div>
+    <div id="items"></div>
+    <div class="small muted" style="margin-top:10px">勾选、自定义检查项和成果/证据随项目保存/打开；成果可上传小文件，也可引用共享盘文件/文件夹路径（换电脑后路径需仍可访问）。正式检查请打印签字。</div>
+  </div>
+  <footer class="footer"><div>依据：跨条线图纸交圈审核制度、四图核对标准化工作指引（2025版）、审图清单、样板评审执行细则、产品设计管理办法（2026版）</div><div>生成日期：2026-11-05</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {esc}=window.PMU; PMU.renderHeader('checklists.html');
+  const LISTS=[
+    {id:'hq',name:'会签交圈',desc:'依据《跨条线图纸交圈审核制度（2023）》：方案图拿地后30天、施工图内审后7天、二次深化7天内完成交圈。',items:[
+      ['方案图：拿地后30天内组织各条线讨论，形成会议签到或纪要','08号节点 2.2-D'],
+      ['方案图：会后2天内按《附件二》审图意见模板反馈','各条线'],
+      ['方案图：形成《附件四》方案会签单，意见逐条闭环','技术牵头'],
+      ['施工图：内审版完成后7天内组织交底会（附件一PPT模板）','08号节点'],
+      ['施工图：交底会后7天内按模板反馈审图意见','各条线'],
+      ['施工图：形成《附件四》施工图会签单','技术牵头'],
+      ['二次深化：初步成果完成7天内开展交圈（门窗/幕墙/栏杆/保温/夜景/标识/电梯/划线/智能化/装配式等）','25号节点'],
+      ['二次深化：形成《附件五》深化类图纸会签单','技术牵头'],
+      ['参加条线齐全：技术/工程/开发/成本/营销/客关/物业','缺一不可'],
+      ['分歧事项报公司领导决策，形成书面记录','决策留痕'],
+      ['会议资料齐全：签到表、纪要、意见单、会签单','归档'],
+      ['OA/服务器归档，会签版与下发版同版','版本一致']
+    ]},
+    {id:'st',name:'四图核对',desc:'依据《四图核对标准化工作指引（2025版）》：施工图前、展示区前、竣工前6个月、交付前3个月四个阶段，加建规证/预测/实测三次指标核对。',items:[
+      ['第一阶段：各专业施工图下发一周前、土建施工图下发后一周内','技术主责'],
+      ['第一阶段：施工版施工图 vs 蓝审图/报建图（总图/房间名称/尺寸/外立面/精装/园林）','一类/二类问题'],
+      ['第一阶段：形成《第一阶段四图核对报告》，技术发起、开发/工程/营销会签','关键成果'],
+      ['第二阶段：展示区开放前一周，报建图/施工图/销售物料核对','营销/工程客关主责'],
+      ['第二阶段：形成《第二阶段四图核对报告》，对外物料整改到位','关键成果'],
+      ['第三阶段：竣工验收前6个月，现场 vs 施工图/报建图/竣工图','工程客关主责'],
+      ['第三阶段：形成《第三阶段四图核对报告》，督促现场整改','关键成果'],
+      ['第四阶段：交付前3个月，竣工图/合同附图/施工版核对','工程客关主责'],
+      ['第四阶段：形成《第四阶段四图核对报告》，与一房五验联动','关键成果'],
+      ['指标核对：建规证数据（规划公示前1周）','技术主责'],
+      ['指标核对：预测数据（预测报告前1周），四方确认','技术+开发'],
+      ['指标核对：实测数据（实测报告前1周），容积率/可售货量/配套','技术+开发'],
+      ['问题分级：一类/二类，风险项形成《风险处置方案》，总经理办公会','决策闭环'],
+      ['报告经各部门经理会签、主管领导审批、归档','归档']
+    ]},
+    {id:'ts',name:'图审要点',desc:'依据《审图清单》成果1—3：方案/施工图审核要点、二次深化类审图要点、三零审图要点。',items:[
+      ['方案/施工图：建筑专业审核要点（成果1）','15号成果1'],
+      ['方案/施工图：结构专业审核要点','15号成果1'],
+      ['方案/施工图：机电专业审核要点','15号成果1'],
+      ['方案/施工图：园林/室内专业审核要点','15号成果1'],
+      ['二次深化：幕墙/门窗/栏杆/保温/防火门/电梯/夜景/地坪划线/标识/智能化（成果2）','15号成果2'],
+      ['三零审图：零渗漏/零返臭/零漏烟（成果3）','15号成果3'],
+      ['强条、错漏碰缺、专业交圈逐项核查','图审底线'],
+      ['与报建图/蓝审图一致（四图核对第一阶段）','一致性'],
+      ['审图意见逐条回复、责任人、完成时间','闭环'],
+      ['会签单/审图纪要/OA归档','归档']
+    ]},
+    {id:'yb',name:'样板评审',desc:'依据《公司样板评审执行细则》：一星/二星/三星样板，三星公司级；样板不合格不得大面施工。',items:[
+      ['样板等级：一星/二星/三星（三星公司级）','分级管控'],
+      ['投标样板：中标前提供，技术标一部分，不合格不开经济标','招标阶段'],
+      ['视觉样板：重点项目/外立面/精装/景观，论证效果与工艺可行性','方案阶段'],
+      ['施工样板：主要材料部品、交付标准样板段（地库/首层大堂/标准层公区/室内/立面/园林）、关键节点','施工前'],
+      ['样板实施前由技术管理部门组织技术交底','交底记录'],
+      ['施工单位100%自检，形成自查报告','第一验'],
+      ['监理单位100%复检，下达整改通知','第二验'],
+      ['公司联合验收：工程/技术/营销/成本/客关','联合验收'],
+      ['样板验收单、样板报验表齐全','附件1/2'],
+      ['样板不合格不得进行大面施工','红线'],
+      ['封样3份：技术/项目/成本各一份，现场对照','封样'],
+      ['整改闭环、影像留存、纳入案例库','闭环']
+    ]},
+    {id:'jf',name:'交付一房五验',desc:'依据《四图核对指引》第四阶段与交付管理要求：施工/监理/物业/联合/业主五轮查验。',items:[
+      ['第一验：施工单位自查（交付前3个月，天系项目5个月）','施工'],
+      ['第二验：监理单位复验，整改通知单','监理'],
+      ['第三验：物业查验（客户/运维视角）','物业'],
+      ['第四验：公司联合验收（交付前2个月）','工程/技术/营销/客关'],
+      ['第五验：业主预验房（交付前2个月，100%邀请）','客关'],
+      ['四图核对第四阶段（交付前3个月）','14号指引'],
+      ['交付标准与合同/样板/公示一致','一致性'],
+      ['整改台账、销项率≥80%、复验','闭环'],
+      ['面积实测/合同附图/产权口径一致','面积'],
+      ['交付品质问题整改台账闭环','归档']
+    ]},
+    {id:'bj',name:'报建证照',desc:'依据《产品设计管理办法（2026版）》第三节与项目计划大表：从选址到竣工备案的全流程证照。',items:[
+      ['选址意见书/用地批准书','前置'],
+      ['立项/发改委备案','前置'],
+      ['环评批复','前置'],
+      ['规划方案/总图盖章（批前公示）','S2'],
+      ['建工证','S2'],
+      ['施工图审查合格证','S2'],
+      ['消防/人防/节能/绿建批复','S2'],
+      ['预售证','L2'],
+      ['竣工备案','S4'],
+      ['五证信息一致（用地/规划/施工/预售/竣工）','一致性'],
+      ['报建图/蓝审图/建工证/预测/实测数据一致','数据'],
+      ['批文/证书/盖章图/平台填报归档','归档']
+    ]}
+  ];
+
+  let active=LISTS[0].id;
+  const projectId=(window.Store&&window.Store.currentId)?window.Store.currentId():'default';
+  const project=(window.Store&&window.Store.current)?window.Store.current():null;
+  const STATE_KEY=`pm_checklist_v2_${projectId}`;
+  const CK_STORE=window.PM_STORAGE||null, CK_MEM={};
+  const ckGet=k=>{ if(CK_STORE){ try{return CK_STORE.getItem(k);}catch(e){return CK_MEM[k]||null;} } return CK_MEM[k]||null; };
+  const ckSet=(k,v)=>{ if(CK_STORE){ try{CK_STORE.setItem(k,v);return;}catch(e){} } CK_MEM[k]=v; };
+  const ckDel=k=>{ if(CK_STORE){ try{CK_STORE.removeItem(k);}catch(e){} } delete CK_MEM[k]; };
+  const nowISO=()=>new Date().toISOString();
+  const uid=()=> 'ck_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+  const baseName=p=>String(p||'').replace(/[\\/]+$/,'').split(/[\\/]/).pop()||'文件';
+  const TRASH='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+  let state={checks:{},overrides:{},custom:{},files:{}};
+  function itemId(lid,i){ return `${lid}-b${i}`; }
+  function loadState(){
+    let fromLocal=false;
+    if(project&&project.checklists&&typeof project.checklists==='object'){
+      state=Object.assign({checks:{},overrides:{},custom:{},files:{}},project.checklists);
+    }else{
+      try{ const raw=ckGet(STATE_KEY); if(raw){ state=Object.assign({checks:{},overrides:{},custom:{},files:{}},JSON.parse(raw)); fromLocal=true; } }catch(e){}
+    }
+    let changed=false;
+    LISTS.forEach(l=>l.items.forEach((_,i)=>{
+      const id=itemId(l.id,i);
+      const old=ckGet(`pm_check_${l.id}_${i}`);
+      if(old!=null){
+        if(old==='1'&&!state.checks[id]) state.checks[id]='1';
+        ckDel(`pm_check_${l.id}_${i}`);
+        changed=true;
+      }
+    }));
+    if(changed||fromLocal||(project&&!project.checklists)) saveState();
+  }
+  function saveState(){
+    if(project){
+      project.checklists=state;
+      try{ window.Store.save(); return; }catch(e){}
+    }
+    try{ ckSet(STATE_KEY,JSON.stringify(state)); }catch(e){}
+  }
+  function itemsFor(lid){
+    const l=LISTS.find(x=>x.id===lid); if(!l) return [];
+    const built=l.items.map((it,i)=>{
+      const id=itemId(lid,i), ov=state.overrides[id]||{};
+      return {id,text:ov.text!=null?ov.text:it[0],note:ov.note!=null?ov.note:(it[1]||''),builtin:true,hidden:!!ov.hidden};
+    }).filter(x=>!x.hidden);
+    const custom=(state.custom[lid]||[]).map(x=>({...x,builtin:false,hidden:false}));
+    return built.concat(custom);
+  }
+  function filesFor(id){ return Array.isArray(state.files[id])?state.files[id]:[]; }
+  function isOn(id){ return state.checks[id]==='1'; }
+  function setOn(id,on){ if(on) state.checks[id]='1'; else delete state.checks[id]; saveState(); }
+  function renderTabs(){
+    document.getElementById('tabs').innerHTML=LISTS.map(l=>`<button class="${l.id===active?'on':''}" data-id="${l.id}">${l.name}<span class="muted small" style="margin-left:6px">${itemsFor(l.id).length}</span></button>`).join('');
+    document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{active=b.dataset.id;renderAll();});
+  }
+  function fileChips(id){
+    return filesFor(id).map(f=>`<span class="ck-file"><button type="button" class="ck-file-open" title="${esc(f.path||f.name)}" onclick="Checklist.openFile('${id}','${f.id}')">${esc(f.name)}</button><button type="button" class="ck-file-del" title="删除成果/证据" onclick="Checklist.removeFile('${id}','${f.id}')">×</button></span>`).join('');
+  }
+  function renderList(){
+    const l=LISTS.find(x=>x.id===active); if(!l) return;
+    document.getElementById('l-name').textContent=l.name;
+    document.getElementById('l-desc').textContent=l.desc;
+    const items=itemsFor(l.id);
+    document.getElementById('items').innerHTML=items.map(it=>{
+      const on=isOn(it.id);
+      return `<div class="check-item ${on?'done':''}" data-id="${it.id}">
+        <input type="checkbox" id="ck_${it.id}" ${on?'checked':''}>
+        <label class="ck-main" for="ck_${it.id}"><span class="ck-box">✓</span><span class="ck-content"><div class="ck-text">${esc(it.text)}${it.builtin?'':'<span class="ck-badge">自定义</span>'}</div>${it.note?`<div class="ck-note">${esc(it.note)}</div>`:''}</span></label>
+        <div class="ck-tools"><button type="button" class="ck-tool" title="编辑检查项" aria-label="编辑检查项" onclick="Checklist.editItem('${l.id}','${it.id}')">${window.PM_ICON_PENCIL||'✎'}</button><button type="button" class="ck-tool del" title="删除检查项" aria-label="删除检查项" onclick="Checklist.removeItem('${l.id}','${it.id}')">${TRASH}</button></div>
+        <div class="ck-files">${fileChips(it.id)}<button type="button" class="ck-file-add" onclick="Checklist.addFiles('${l.id}','${it.id}')">＋ 成果/证据</button></div>
+      </div>`;
+    }).join('')||'<div class="empty-daily">这个清单还没有检查项，点右上角“＋ 新增检查项”。</div>';
+    document.querySelectorAll('#items input[type=checkbox]').forEach(el=>{
+      el.onchange=()=>{ const id=el.id.replace(/^ck_/,''); setOn(id,el.checked); el.closest('.check-item').classList.toggle('done',el.checked); updateBar(); };
+    });
+    updateBar();
+  }
+  function updateBar(){
+    const items=itemsFor(active);
+    const n=items.filter(it=>isOn(it.id)).length;
+    const p=items.length?Math.round(n/items.length*100):0;
+    document.getElementById('bar').style.width=p+'%';
+    document.getElementById('pct').textContent=p+'%';
+  }
+  function renderAll(){
+    renderTabs(); renderList();
+    document.getElementById('c-items').textContent=LISTS.reduce((a,b)=>a+itemsFor(b.id).length,0);
+    document.getElementById('c-list').textContent=LISTS.length;
+  }
+  function openItemForm(lid,id){
+    const item=id?itemsFor(lid).find(x=>x.id===id):null;
+    const body=`<div class="ck-form"><label>检查项<textarea id="ci-text" rows="3" placeholder="写清检查什么、达到什么标准">${item?esc(item.text):''}</textarea></label><label>依据 / 标准（可选）<input id="ci-note" value="${item?esc(item.note||''):''}" placeholder="例：08号节点 2.2-D / 各条线"></label></div>`;
+    window.PMU.openModal(item?'编辑检查项':'新增检查项',body,`<button class="btn primary" onclick="Checklist.saveItem('${lid}','${id||''}')">保存</button><button class="btn" onclick="PMU.closeModal()">取消</button>`,'620px');
+    setTimeout(()=>{const t=document.getElementById('ci-text'); if(t) t.focus();},60);
+  }
+  function saveItem(lid,id){
+    const text=document.getElementById('ci-text').value.trim();
+    const note=document.getElementById('ci-note').value.trim();
+    if(!text){ toast('请填写检查项'); return; }
+    if(id){
+      if(/-b\d+$/.test(id)) state.overrides[id]=Object.assign({},state.overrides[id]||{},{text,note});
+      else { const it=(state.custom[lid]||[]).find(x=>x.id===id); if(it){ it.text=text; it.note=note; } }
+    }else{
+      state.custom[lid]=state.custom[lid]||[];
+      state.custom[lid].push({id:uid(),text,note});
+    }
+    saveState(); window.PMU.closeModal(); renderAll();
+  }
+  function removeItem(lid,id){
+    if(!confirm('删除这个检查项？勾选和成果/证据也一起删除。')) return;
+    filesFor(id).forEach(f=>{ if(f.kind!=='path'&&f.attId&&window.Attachments) window.Attachments.del(f.attId).catch(()=>{}); });
+    delete state.files[id]; delete state.checks[id];
+    if(/-b\d+$/.test(id)) state.overrides[id]=Object.assign({},state.overrides[id]||{},{hidden:true});
+    else state.custom[lid]=(state.custom[lid]||[]).filter(x=>x.id!==id);
+    saveState(); renderAll();
+  }
+  function restoreItems(lid){
+    if(!confirm('恢复这个清单的默认检查项？自定义项、修改和成果/证据会被清除。')) return;
+    itemsFor(lid).forEach(it=>{
+      filesFor(it.id).forEach(f=>{ if(f.kind!=='path'&&f.attId&&window.Attachments) window.Attachments.del(f.attId).catch(()=>{}); });
+      delete state.checks[it.id]; delete state.files[it.id];
+    });
+    LISTS.find(x=>x.id===lid).items.forEach((_,i)=>{ delete state.overrides[itemId(lid,i)]; });
+    delete state.custom[lid];
+    saveState(); renderAll();
+  }
+  function addFiles(lid,id){
+    if(!window.PMU||!PMU.fileDialog){ toast('文件模块未加载'); return; }
+    window.PMU.fileDialog({title:'添加检查成果/证据',sub:'可上传小文件，也可引用共享盘文件/文件夹路径',multiple:true,saveText:'加入检查项',onSave:async({files,paths})=>{
+      if(!files.length&&!paths.length){ if(window.PMU.closeFileDialog) PMU.closeFileDialog(); return; }
+      const list=filesFor(id).slice();
+      try{
+        for(const f of files){ const meta=await window.Attachments.add(f,`check:${projectId}:${id}`,projectId); list.push({id:uid(),name:f.name,kind:'upload',attId:meta.id,size:meta.size,createdAt:nowISO()}); }
+        for(const p of paths){ let info={isFolder:false}; try{ info=await window.PMU.inspectPath(p); }catch(e){} list.push({id:uid(),name:baseName(p),kind:'path',path:p,isFolder:!!info.isFolder,createdAt:nowISO()}); }
+      }catch(e){ alert('成果保存失败：'+e.message); return; }
+      state.files[id]=list; saveState();
+      if(window.PMU.closeFileDialog) PMU.closeFileDialog();
+      renderList(); toast('已添加成果/证据');
+    }});
+  }
+  function openFile(id,fileId){
+    const f=filesFor(id).find(x=>x.id===fileId); if(!f) return;
+    if(f.kind==='path') window.PMU.openLocalFile(f.path,!!f.isFolder);
+    else if(window.PMU.openAttachment) window.PMU.openAttachment(f.attId||f.id);
+  }
+  function removeFile(id,fileId){
+    const f=filesFor(id).find(x=>x.id===fileId); if(!f) return;
+    if(!confirm(`删除“${f.name}”？`)) return;
+    if(f.kind!=='path'&&f.attId&&window.Attachments) window.Attachments.del(f.attId).catch(()=>{});
+    state.files[id]=filesFor(id).filter(x=>x.id!==fileId);
+    saveState(); renderList(); toast('成果/证据已删除');
+  }
+  function resetChecks(){
+    const items=itemsFor(active); if(!items.length) return;
+    if(!confirm('清空这个清单的全部勾选？自定义项和成果/证据会保留。')) return;
+    items.forEach(it=>{ delete state.checks[it.id]; });
+    saveState(); renderList();
+  }
+  window.Checklist={openItemForm,editItem:openItemForm,saveItem,removeItem,addFiles,openFile,removeFile,restoreItems,resetChecks};
+  document.getElementById('add-item').onclick=()=>openItemForm(active);
+  document.getElementById('restore-items').onclick=()=>restoreItems(active);
+  document.getElementById('reset').onclick=()=>resetChecks();
+  document.getElementById('print').onclick=()=>window.print();
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>

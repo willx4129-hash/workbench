@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作品说明 · 技术条线项目管理进度计划工作台</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .map-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 4px}
+  .map-tbl th{background:#F8FAFC;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .map-tbl td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+  .map-tbl tr:hover td{background:#FBFCFE}
+  .map-tbl td:first-child{white-space:nowrap}
+  .layer-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px;font-size:12.5px}
+  .layer-flow span{background:#F8FAFC;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  .layer-flow i{color:#94A3B8;font-style:normal}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page prose">
+  <section class="hero" style="padding:22px 26px">
+    <h1 style="font-size:22px">作品说明</h1>
+    <div class="sub">技术条线项目管理进度计划工作台 · 作品集演示版 · 2026-12</div>
+  </section>
+
+  <div class="note-box"><b>一句话：</b>把一张“只有节点”的 Excel 计划大表，做成一个可执行、可跟踪、可复用的项目进度管理工作台——把节点拆成“任务—动作—关注点—成果—模板”六层结构，再补齐每日管理、甘特图、周报月报与检查清单。全部纯静态网页，离线可用。</div>
+
+  <h2>1. 要解决的问题</h2>
+  <p>传统技术条线的项目计划大表有三个“不够细”：</p>
+  <ul>
+    <li><b>只有节点、没有动作</b>：只写“完成规划方案设计会签”，不写分几步、谁做什么。本工作台把一条任务拆成提资、内审、各条线交圈、意见闭环、报建版锁定等 5—6 步标准动作链。</li>
+    <li><b>有关注对象、没有关注点</b>：每条任务补 5—8 条“看什么、核什么、防什么”，把管理经验沉淀成可检查的清单。</li>
+    <li><b>成果栏空心化</b>：按任务类型补齐默认成果物，并关联到制度 / 模板 / 清单条目，不再“只有节点、没有交付物”。</li>
+    <li><b>计划与执行脱节</b>：计划表管节点，群消息管推进，两头对不上。本工作台把“推进事项”和“每日动作”做成同一份数据的两个视图。</li>
+  </ul>
+
+  <h2>2. 设计思路：六层结构</h2>
+  <div class="layer-flow"><span>L1 阶段 / 专线</span><i>→</i><span>L2 任务</span><i>→</i><span>L3 管理动作</span><i>→</i><span>L4 关注点</span><i>→</i><span>L5 成果物</span><i>→</i><span>L6 模板 / 制度</span></div>
+  <table class="map-tbl">
+    <thead><tr><th style="width:110px">层级</th><th>内容</th><th style="width:130px">规模（示例数据）</th></tr></thead>
+    <tbody>
+      <tr><td>L1 阶段</td><td>主阶段：投前与启动、方案设计、报建取证、施工图与专项深化、施工配合与交付；并行专线：展示区、销售配合、招采配合、勘察支护与市政</td><td><span id="k-stages">—</span> 个主阶段 + <span id="k-tracks">—</span> 条专线</td></tr>
+      <tr><td>L2 任务</td><td>含里程碑 / 一级 / 二级、考核属性、专业（多选）、标准工期；“如适用”任务可按项目隐藏</td><td id="k-total">—</td></tr>
+      <tr><td>L3 动作</td><td>12 类任务各配一条标准动作链：提资 → 编制 → 内审 → 会签 → 下发 → 归档</td><td>约 <span id="k-actions">—</span> 条</td></tr>
+      <tr><td>L4 关注点</td><td>每任务 5—8 条：按任务类型模板 + 关键词修饰 + 重点任务精修；另有 10 条代表性任务的检查表、红线与行业案例示意</td><td><span id="fp-count">—</span> 条</td></tr>
+      <tr><td>L5 成果物</td><td>每条任务的成果物清单，以及按任务类型自动映射的模板 / 制度</td><td>按 12 类任务类型映射</td></tr>
+      <tr><td>L6 模板库</td><td>按“制度 / 流程 / 模板 / 清单 / 指引 / 案例”归档的核心模板与源文件索引</td><td><span id="k-tpl">—</span> 个核心模板 + <span id="k-all">—</span> 个源文件</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. 功能地图</h2>
+  <table class="map-tbl">
+    <thead><tr><th style="width:130px">页面</th><th>解决什么问题</th></tr></thead>
+    <tbody>
+      <tr><td><a href="index.html">总览</a></td><td>KPI、阶段推进、关键里程碑、已到期未报、近 45 天启动、数据质量提示；点指标看明细。</td></tr>
+      <tr><td><a href="stages.html">阶段作战图</a></td><td>每个阶段的目标、关键任务、管理闸口、主要成果、风险与模板。</td></tr>
+      <tr><td><a href="plan.html">计划主表</a></td><td>全量任务；按阶段 / 专业 / 级别 / 状态 / 考核筛选与搜索；单元格点击即改、Ctrl+Z 撤销；单击任务打开抽屉，看推进事项、工作记录、关注点、成果物与模板附件；导出 CSV。</td></tr>
+      <tr><td><a href="daily.html">每日管理</a></td><td>今日重点、今日动作、会议沟通、日终复盘；与计划表的“推进事项”是同一份数据。</td></tr>
+      <tr><td><a href="gantt.html">甘特图</a></td><td>按阶段或专业分组，里程碑菱形、今日线、月 / 季缩放。</td></tr>
+      <tr><td><a href="reports.html">周报 / 月报</a></td><td>本期完成 / 应完成未完成 / 下期到期 / 风险，例会看板四列视图。</td></tr>
+      <tr><td><a href="templates.html">模板库</a></td><td>核心模板与源文件索引，按“制度 / 流程 / 模板 / 案例”归档，可按目录检索。</td></tr>
+      <tr><td><a href="checklists.html">检查清单</a></td><td>会签交圈、四图核对、图审要点、样板评审、交付一房五验等可勾选清单，随项目保存。</td></tr>
+      <tr><td><a href="settings.html">项目与模板设置</a></td><td>新建标准 / 空白 / 自定义项目，显示比例，导出 / 导入项目 JSON。</td></tr>
+      <tr><td><a href="task.html">任务卡</a></td><td>单个任务的独立页面，适合打印与传阅。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. 几个设计取舍</h2>
+  <ul>
+    <li><b>数据可编辑、可撤销</b>：计划表单元格点击即改；每次改动进撤销栈，Ctrl+Z 可回退上一步。</li>
+    <li><b>本地优先、零后端</b>：纯静态 HTML / CSS / JS，无框架、无外网 CDN 依赖；项目数据存浏览器 localStorage，附件存 IndexedDB；右上角“保存 / 打开”把项目导出为单个 JSON 文件，换电脑可带走。</li>
+    <li><b>状态口径分开定义</b>：“已完成”看实际完成日期；“已到期未报”指计划完成日已过但未填实际，不等于滞后——提醒项目更新，而不是替项目下结论；“延期完成”指实际完成晚于计划 7 天以上。</li>
+    <li><b>一份数据、两个视图</b>：计划表里的“推进事项”和每日页的“今日动作”是同一份数据；记录完成或事项闭环不会自动改任务状态，节点完成要单独确认。</li>
+    <li><b>模板按任务类型自动映射</b>：会签类挂会签单、审图类挂审图要点、样板类挂评审细则……不用每条任务手工找模板。</li>
+    <li><b>可复用</b>：从“标准模板”按拿地日 + 相对天数自动排期新建项目；也可新建空白项目或“非项目工作”自定义工作台。</li>
+  </ul>
+
+  <h2 id="issues">5. 数据口径与已知问题</h2>
+  <ul>
+    <li><b>时间口径</b>：原表“考核计划日期”列混入天数、“标准计划日期”残留历史模板日期；本工作台统一以“拿地日 + 标准工期”重算基准计划，原表实际完成日期原样保留为“实际完成”，冲突项不擅自改写、列入问题清单。</li>
+    <li><b>成果栏补全</b>：原表未填成果物的任务，按任务类型补默认成果物，并在总览“数据质量提示”中单独列出。</li>
+    <li><b>示例数据声明</b>：作品集演示版中所有任务、日期、进度均为示例数据，不对应任何真实项目；页面顶部提示条会一直提示“数据为示例数据”。</li>
+  </ul>
+
+  <h2>6. 技术说明</h2>
+  <ul>
+    <li><b>纯静态</b>：HTML + CSS + 原生 JavaScript，无框架、无构建步骤、无外网 CDN 依赖；双击 <span class="mono">index.html</span> 即可离线使用。</li>
+    <li><b>数据文件</b>：<span class="mono">data/plan.js</span>（阶段 / 类型 / 示例任务）、<span class="mono">data/template.js</span>（标准模板源任务）、<span class="mono">data/templates.js</span>（模板索引）。</li>
+    <li><b>存储</b>：localStorage（项目数据） + IndexedDB（附件）；支持导出 / 导入项目 JSON、导出 CSV、打印、.ics 日历导出。</li>
+    <li><b>主要交互</b>：筛选与搜索、自定义下拉、任务抽屉、甘特缩放、检查清单、撤销栈、周报 / 月报、每日管理。</li>
+  </ul>
+
+  <h2>7. 演示说明</h2>
+  <ul>
+    <li>本页为作品集演示版：数据已脱敏，均为示例数据。</li>
+    <li>所有修改只保存在你的浏览器本机，不会上传到任何服务器；刷新后仍在，换设备不共享。</li>
+    <li>模板库展示模板归档结构与字段，模板原件不随网页发布。</li>
+    <li>建议使用电脑浏览器（Chrome / Edge），1280px 以上宽度体验最佳；手机可浏览但计划表较宽。</li>
+  </ul>
+
+  <footer class="footer"><div>作品集演示版 · 示例数据 · 2026-12</div><div>技术条线项目管理进度计划工作台</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM}=window.PMU; PMU.renderHeader('about.html');
+  const S=PM.stats, TPL=window.TPL||{counts:{}};
+  const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+  set('k-total', S.total+' 条（含如适用）');
+  set('k-actions', (PM.tasks.reduce((a,t)=>a+(t.actions||[]).length,0)).toLocaleString());
+  set('fp-count', S.focusPoints.toLocaleString());
+  set('k-stages', (PM.stages||[]).filter(s=>s.type==='main').length);
+  set('k-tracks', (PM.stages||[]).filter(s=>s.type==='track').length);
+  set('k-tpl', TPL.counts?.curated||0);
+  set('k-all', TPL.counts?.all||0);
+})();
+</script>
+</body>
+</html>

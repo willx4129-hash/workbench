@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>甘特图 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .gantt-scroll{overflow:auto;max-height:calc(100vh - 220px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .g-inner{position:relative;min-width:100%}
+  .g-head-row{display:flex;position:sticky;top:0;z-index:7;background:#F8FAFC;border-bottom:1px solid var(--line)}
+  .g-corner{width:340px;flex:none;position:sticky;left:0;z-index:9;background:#F8FAFC;border-right:1px solid var(--line);padding:8px 12px;font-size:12px;font-weight:700;color:#475569;display:flex;align-items:flex-end}
+  .g-tl-head{position:relative;flex:none;height:58px}
+  .g-year{position:absolute;top:0;height:28px;border-left:1px solid var(--line);font-size:11px;font-weight:700;color:#334155;padding:6px 0 0 6px}
+  .g-month{position:absolute;bottom:0;height:30px;border-left:1px solid #E2E8F0;font-size:10.5px;color:#64748B;padding:8px 0 0 5px;white-space:nowrap;overflow:hidden}
+  .g-body{position:relative}
+  .g-gridlayer{position:absolute;top:0;bottom:0;left:340px;z-index:0;pointer-events:none}
+  .g-vline{position:absolute;top:0;bottom:0;width:1px;background:#F1F5F9}
+  .g-vline.month{background:#E2E8F0}
+  .g-today{position:absolute;top:0;bottom:0;width:2px;background:#B4424E;opacity:.75;z-index:3}
+  .g-today-l{position:absolute;top:2px;transform:translateX(-50%);background:#B4424E;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;z-index:4;white-space:nowrap}
+  .g-row{display:flex;height:30px;position:relative;z-index:1}
+  .g-row:hover .g-label{background:#FBFCFE}
+  .g-label{width:340px;flex:none;position:sticky;left:0;z-index:4;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:11.5px;color:#374151;white-space:nowrap;overflow:hidden}
+  .g-label .seq{color:#94A3B8;font-size:10.5px;flex:none;width:38px}
+  .g-label .nm{overflow:hidden;text-overflow:ellipsis}
+  .g-label .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .g-track{position:relative;flex:none;border-bottom:1px solid #F8FAFC}
+  .g-row.group{height:32px;background:#F8FAFC}
+  .g-row.group .g-label{background:#F8FAFC;font-weight:700;color:#334155;border-bottom:1px solid var(--line)}
+  .g-row.group .g-track{background:#F8FAFC;border-bottom:1px solid var(--line)}
+  .g-bar{position:absolute;top:10px;height:11px;border-radius:4px;opacity:.92;cursor:pointer}
+  .g-bar:hover{opacity:1;outline:2px solid rgba(17,24,39,.15)}
+  .g-ms{position:absolute;top:9px;width:12px;height:12px;transform:rotate(45deg);border-radius:2px;cursor:pointer;z-index:2}
+  .g-ms:hover{outline:2px solid rgba(17,24,39,.2)}
+  .g-note{font-size:11.5px;color:#64748B;margin-top:8px}
+  .g-legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:#64748B;margin-top:10px}
+  .g-legend span{display:inline-flex;align-items:center;gap:5px}
+  .g-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  @media(max-width:900px){.g-corner,.g-label{width:200px}.g-gridlayer{left:200px}}
+</style>
+<style id="ui-refresh">
+  .toolbar{align-items:center;gap:10px}
+  .toolbar .input{height:34px}
+  .gantt-scroll{border-color:#E2DDD2;box-shadow:var(--shadow-sm);border-radius:14px}
+  .g-head-row{background:linear-gradient(180deg,#FBF9F4,#F6F3EC);border-bottom:1px solid #E1DCD1}
+  .g-corner{background:transparent;color:#58606A;font-size:12px;letter-spacing:.2px}
+  .g-year{color:#3E4650}
+  .g-month{color:#6B7480}
+  .g-row{transition:background .14s ease}
+  .g-row:hover .g-label{background:#FBF8F1}
+  .g-row:hover .g-track{background:rgba(140,29,47,.035)}
+  .g-row.group{background:#FAF8F4}
+  .g-row.group .g-label{background:#FAF8F4;color:#334155;letter-spacing:.2px}
+  .g-row.group .g-track{background:#FAF8F4}
+  .g-label{background:#fff;transition:background .14s ease}
+  .g-bar{height:12px;top:9px;border-radius:5px;opacity:.9;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:filter .15s ease,opacity .15s ease}
+  .g-bar:hover{opacity:1;filter:brightness(1.05);outline:2px solid rgba(140,29,47,.25);outline-offset:1px}
+  .g-ms{border:1.5px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.20);transition:filter .15s ease}
+  .g-ms:hover{filter:brightness(1.06);outline:2px solid rgba(140,29,47,.25);outline-offset:2px}
+  .g-today{background:#B4424E;opacity:.8}
+  .g-today-l{font-weight:700;box-shadow:0 2px 6px rgba(180,66,78,.3)}
+  .g-note{color:#7F8894}
+  .g-legend{gap:8px;margin-top:10px}
+  .g-legend span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11px;color:#5B6470}
+  .g-legend i{width:8px;height:8px;border-radius:2px}
+  .g-tip{position:fixed;z-index:200;pointer-events:none;background:#1F2937;color:#fff;padding:8px 10px;border-radius:9px;font-size:11.5px;line-height:1.5;box-shadow:0 10px 28px rgba(15,23,42,.28);max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
+  .g-tip.show{opacity:1;transform:none}
+  .g-tip b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+  .g-tip span{display:block;color:#CBD5E1}
+  .g-tip .g-tip-status{display:inline-block;margin-top:3px;color:#F1C9CF;font-weight:700}
+  .g-empty{padding:40px;text-align:center;color:#7F8894;font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <div class="toolbar">
+    <div class="seg" id="groupSeg"><button data-g="stage" class="on">按阶段</button><button data-g="track">按专业</button></div>
+    <select id="levelMode" class="input">
+      <option value="key">里程碑 + 一级</option>
+      <option value="all">全部任务</option>
+      <option value="ms">仅里程碑</option>
+      <option value="assess">仅公司考核</option>
+    </select>
+    <div class="seg" id="zoomSeg"><button data-z="3" class="on">紧凑</button><button data-z="5">标准</button></div>
+    <label class="small muted" style="display:flex;align-items:center;gap:6px;margin-left:4px"><input type="checkbox" id="hideOptional" checked> 隐藏“如适用”</label>
+    <div style="margin-left:auto" class="small muted" id="stat"></div>
+  </div>
+  <div class="gantt-scroll" id="scroll"><div id="gantt"></div></div>
+  <div class="g-note" id="note"></div>
+  <div class="g-legend" id="legend"></div>
+  <footer class="footer"><div>作品集演示版 · 数据为示例数据 · 时间为按拿地日+标准工期重算的基准计划</div><div>2026-12-30</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM,esc,statusBadge,stageOf,openTask}=window.PMU;
+  PMU.renderHeader('gantt.html');
+  let groupBy='stage', levelMode='key', scale=3, hideOptional=true;
+
+  const D=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);};
+  const days=(a,b)=>Math.round((D(b)-D(a))/86400000);
+  const addDays=(s,n)=>{const d=new Date(D(s)+n*86400000);return d.toISOString().slice(0,10);};
+  const today=PM.project.today;
+
+  function activeTasks(){
+    return PM.tasks.filter(t=>{
+      if(!t.start||!t.end) return false;
+      if(hideOptional&&t.optional) return false;
+      if(levelMode==='ms'&&t.level!=='里程碑') return false;
+      if(levelMode==='key'&&!['里程碑','一级'].includes(t.level)) return false;
+      if(levelMode==='assess'&&t.assess!=='是') return false;
+      return true;
+    });
+  }
+
+  function render(){
+    const arr=activeTasks();
+    document.getElementById('stat').textContent=`当前 ${arr.length} 条 · 总 ${PM.tasks.length} 条`;
+    if(!arr.length){document.getElementById('gantt').innerHTML='<div class="g-empty">没有符合条件的任务</div>';return;}
+
+    let min=arr[0].start,max=arr[0].end;
+    arr.forEach(t=>{if(t.start<min)min=t.start;if(t.end>max)max=t.end;});
+    min=addDays(min,-10); max=addDays(max,20);
+    const totalDays=days(min,max)+1;
+    const W=Math.max(900,totalDays*scale);
+    const x=s=>days(min,s)*scale;
+
+    // 月/年表头
+    let years=[],months=[];
+    let cur=new Date(D(min)); cur=Date.UTC(cur.getUTCFullYear(),cur.getUTCMonth(),1);
+    const endD=D(max);
+    while(cur<=endD){
+      const y=new Date(cur).getUTCFullYear(), m=new Date(cur).getUTCMonth();
+      const next=Date.UTC(y,m+1,1);
+      const w=(next-cur)/86400000*scale;
+      months.push(`<div class="g-month" style="left:${(cur-D(min))/86400000*scale}px;width:${w}px">${m+1}月</div>`);
+      if(!years.length||years[years.length-1].y!==y) years.push({y,start:cur});
+      cur=next;
+    }
+    // 年块宽度
+    let yearHtml='';
+    years.forEach((v,i)=>{
+      const next=years[i+1]?years[i+1].start:endD+86400000;
+      const left=(v.start-D(min))/86400000*scale;
+      const w=(next-v.start)/86400000*scale;
+      yearHtml+=`<div class="g-year" style="left:${left}px;width:${w}px">${v.y}年</div>`;
+    });
+
+    // 分组
+    const groups=[];
+    if(groupBy==='stage'){
+      PM.stages.forEach(s=>{
+        const items=arr.filter(t=>t.stage===s.id).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+        if(items.length) groups.push({id:s.id,name:s.name,color:s.color,items});
+      });
+    }else{
+      (PM.disciplines||[]).forEach(k=>{
+        const items=arr.filter(t=>(t.disciplines||[]).includes(k)).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+        if(items.length) groups.push({id:k,name:k,color:k==='全专业'?'#D97706':'#64748B',items});
+      });
+    }
+
+    // 行
+    let rows='';
+    groups.forEach(g=>{
+      rows+=`<div class="g-row group"><div class="g-label"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}<span class="muted small" style="margin-left:auto">${g.items.length}</span></div><div class="g-track" style="width:${W}px"></div></div>`;
+      g.items.forEach(t=>{
+        const st=stageOf(t.stage);
+        const left=x(t.start), width=Math.max(3,(days(t.start,t.end)+1)*scale-1);
+        const tip=encodeURIComponent(JSON.stringify({seq:t.seq||'',name:t.name,start:t.start,end:t.end,status:t.statusLabel||'',level:t.level||'',stage:t.stageName||st?.name||''}));
+        const bar=t.level==='里程碑'
+          ? `<div class="g-ms" data-tip="${tip}" style="left:${left+width/2-6}px;background:${st?.color||'#64748B'}" aria-label="${esc(t.name)} ${t.start} 至 ${t.end} ${t.statusLabel}" onclick="PMU.openTask('${t.id}')"></div>`
+          : `<div class="g-bar" data-tip="${tip}" style="left:${left}px;width:${width}px;background:${st?.color||'#64748B'};opacity:${t.status==='done'?1:.8}" aria-label="${esc(t.name)} ${t.start} 至 ${t.end} ${t.statusLabel}" onclick="PMU.openTask('${t.id}')"></div>`;
+        rows+=`<div class="g-row"><div class="g-label"><span class="seq">${esc(t.seq||'')}</span><span class="dot" style="background:${st?.color||'#94A3B8'}"></span><span class="nm" title="${esc(t.name)}">${esc(t.name)}</span></div><div class="g-track" style="width:${W}px">${bar}</div></div>`;
+      });
+    });
+
+    // 网格层
+    let grid='';
+    cur=Date.UTC(new Date(D(min)).getUTCFullYear(),new Date(D(min)).getUTCMonth(),1);
+    while(cur<=endD){
+      const left=(cur-D(min))/86400000*scale;
+      grid+=`<div class="g-vline month" style="left:${left}px"></div>`;
+      cur=Date.UTC(new Date(cur).getUTCFullYear(),new Date(cur).getUTCMonth()+1,1);
+    }
+    for(let i=0;i<=totalDays;i+=7){grid+=`<div class="g-vline" style="left:${i*scale}px"></div>`;}
+
+    const todayX=x(today);
+    document.getElementById('gantt').innerHTML=`
+      <div class="g-inner" style="width:${340+W}px">
+        <div class="g-head-row"><div class="g-corner">任务</div><div class="g-tl-head" style="width:${W}px">${yearHtml}${months.join('')}</div></div>
+        <div class="g-body">
+          <div class="g-gridlayer" style="width:${W}px">${grid}</div>
+          ${rows}
+          <div class="g-today" style="left:${340+todayX}px"></div>
+          <div class="g-today-l" style="left:${340+todayX}px">今天 ${today}</div>
+        </div>
+      </div>`;
+    document.getElementById('note').textContent=`时间范围 ${min} → ${max}；${arr.length} 条任务有完整计划日期，另有 ${PM.tasks.length-arr.length} 条被过滤/无日期。`;
+    const legend=PM.stages.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')+`<span><i style="background:#64748B;transform:rotate(45deg);width:7px;height:7px"></i>里程碑</span>`;
+    document.getElementById('legend').innerHTML=legend;
+    document.getElementById('scroll').scrollLeft=0;
+  }
+
+  document.querySelectorAll('#groupSeg button').forEach(b=>b.onclick=()=>{
+    groupBy=b.dataset.g;document.querySelectorAll('#groupSeg button').forEach(x=>x.classList.toggle('on',x===b));render();
+  });
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.onclick=()=>{
+    scale=+b.dataset.z;document.querySelectorAll('#zoomSeg button').forEach(x=>x.classList.toggle('on',x===b));render();
+  });
+  document.getElementById('levelMode').onchange=e=>{levelMode=e.target.value;render();};
+  document.getElementById('hideOptional').onchange=e=>{hideOptional=e.target.checked;render();};
+
+  /* 悬停提示：更易读的任务详情 */
+  const tipEl=document.createElement('div');
+  tipEl.className='g-tip';
+  document.body.appendChild(tipEl);
+  const ganttRoot=document.getElementById('gantt');
+  function placeTip(e){
+    const pad=14, w=tipEl.offsetWidth||220, h=tipEl.offsetHeight||70;
+    let left=e.clientX+pad, top=e.clientY+pad;
+    if(left+w>window.innerWidth-8) left=e.clientX-w-pad;
+    if(top+h>window.innerHeight-8) top=e.clientY-h-pad;
+    tipEl.style.left=Math.max(8,left)+'px'; tipEl.style.top=Math.max(8,top)+'px';
+  }
+  ganttRoot.addEventListener('mouseover',e=>{
+    const el=e.target.closest('[data-tip]'); if(!el) return;
+    let d={}; try{ d=JSON.parse(decodeURIComponent(el.dataset.tip)); }catch(_){}
+    tipEl.innerHTML='';
+    const b=document.createElement('b'); b.textContent=(d.seq?d.seq+' ':'')+(d.name||''); tipEl.appendChild(b);
+    const s1=document.createElement('span'); s1.textContent=(d.start||'')+' → '+(d.end||'')+(d.stage?' · '+d.stage:''); tipEl.appendChild(s1);
+    const s2=document.createElement('span'); s2.className='g-tip-status'; s2.textContent=d.status||''; tipEl.appendChild(s2);
+    tipEl.classList.add('show'); placeTip(e);
+  });
+  ganttRoot.addEventListener('mousemove',e=>{ if(tipEl.classList.contains('show')) placeTip(e); });
+  ganttRoot.addEventListener('mouseout',e=>{ const to=e.relatedTarget; if(!to||!to.closest||!to.closest('[data-tip]')) tipEl.classList.remove('show'); });
+  document.getElementById('scroll').addEventListener('scroll',()=>tipEl.classList.remove('show'),{passive:true});
+
+  render();
+})();
+</script>
+</body>
+</html>

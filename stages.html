@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阶段作战图 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .stage-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+  .stage-nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12px;color:#475569}
+  .stage-nav a:hover{border-color:#C7D2E0;text-decoration:none;color:var(--brand)}
+  .stage-card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .stage-card .hd{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:#FCFDFE;flex-wrap:wrap}
+  .stage-card .hd .bar{width:5px;height:34px;border-radius:3px;background:var(--c)}
+  .stage-card .hd h2{margin:0;font-size:18px}
+  .stage-card .hd .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .stage-card .hd .meta{margin-left:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .stage-card .hd .m{text-align:right}
+  .stage-card .hd .m .k{font-size:10.5px;color:var(--muted)}
+  .stage-card .hd .m .v{font-size:15px;font-weight:700}
+  .stage-prog{width:180px;height:8px;background:#EEF2F7;border-radius:99px;overflow:hidden}
+  .stage-prog i{display:block;height:100%;background:var(--c);border-radius:99px}
+  .stage-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:0}
+  .stage-col{padding:16px 20px;border-right:1px solid var(--line2)}
+  .stage-col:last-child{border-right:0}
+  .stage-col h3{margin:0 0 8px;font-size:12px;color:#475569;letter-spacing:.4px}
+  .stage-col h3 span{color:#94A3B8;font-weight:400}
+  .stage-col ul{margin:0;padding-left:16px}
+  .stage-col li{font-size:12px;color:#374151;margin:4px 0;line-height:1.5}
+  .task-mini{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line2);font-size:12px}
+  .task-mini:last-child{border-bottom:0}
+  .task-mini .s{color:#94A3B8;font-size:10.5px}
+  .task-mini .n{color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .task-mini .n a{color:#1F2937} .task-mini .n a:hover{color:var(--brand)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags .pill{background:#F8FAFC;border:1px solid var(--line2)}
+  .stage-foot{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid var(--line2);background:#FCFDFE;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .stage-foot a{margin-left:auto}
+  @media(max-width:1100px){.stage-grid{grid-template-columns:1fr}.stage-col{border-right:0;border-bottom:1px solid var(--line2)}}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero" style="padding:22px 26px">
+    <div class="hero-row">
+      <div><h1 style="font-size:22px">阶段作战图</h1><div class="sub">每个阶段的目标、关键任务、管理闸口、主要成果、风险与模板，一页看清</div></div>
+      <div class="hero-dates"><div class="hero-date" id="main-count-wrap"><div class="k" id="main-label">主阶段</div><div class="v" id="main-count">5</div></div><div class="hero-date" id="track-count-wrap"><div class="k">并行专线</div><div class="v" id="track-count">4</div></div><div class="hero-date"><div class="k">任务</div><div class="v" id="task-count">—</div></div></div>
+    </div>
+  </section>
+  <div class="stage-nav" id="stage-nav"></div>
+  <div id="stages"></div>
+  <footer class="footer"><div>作品集演示版 · 数据为示例数据</div><div>2026-12-30</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM,esc,fmt,statusBadge,levelBadge,stageOf,curatedById,openTask}=window.PMU;
+  PMU.renderHeader('stages.html');
+  document.getElementById('task-count').textContent=PM.tasks.length;
+
+  const INFO={
+  S0:{goal:"拿地后 35 天内完成定位上报，锁定产品线、指标、成本限额、建造标准，为方案设计提供稳定输入。",
+      gates:["定位审核会（1.3-A）","产品评审会（1.4-B）","方案设计任务书会签","限额设计表","建造标准/构造做法会签"],
+      risks:["定位版与规划条件冲突，未提前与开发/规划局沟通","限额、建造标准未锁定，导致方案反复","拿地资料/地勘/市政条件不全，影响任务书深度"],
+      focus:["拿地条件与规划条件逐项核对","产品线与竞品、客群匹配","成本限额与产品配置匹配","设计计划按拿地日倒排"]},
+  S1:{goal:"稳定规划方案、地库、人防、扩初、装配式与勘察支护，形成可报建、可指导施工图的方案成果。",
+      gates:["规划方案会签（1.8）","地库方案会签（1.16）","户型放大平面会签（1.18）","扩初图会签（1.21）","方案交底（1.22）","详勘报告/基坑支护评审"],
+      risks:["总图/地库/人防/园林未交圈，报建返工","容积率、日照、车位、配套指标不达标","方案反复导致扩初/报建/施工图连锁滞后"],
+      focus:["总图红线/退界/间距/消防/竖向","平面户型/公摊/核心筒/管井","立面材质/分缝/窗墙比/机位","指标与定位版、报建版一致","地库/人防/装配式接口"]},
+  S2:{goal:"取得总图盖章、建工证、施工图审查合格证及消防/人防/节能/绿建批复，满足开工与预售条件。",
+      gates:["规划审批确定会","批前公示/总图盖章","建工证","施工图审查（消防/人防/节能/绿建）","备案"],
+      risks:["报建图/蓝审图/建规证数据不一致，退回","公示异议、前置证照缺失","图审意见未闭环，影响开工/预售"],
+      focus:["申报口径三图一致","前置证照清单","报建图纸完整性","面积/户数/车位/配套数据","受理/补正/公示/批复时限"]},
+  S3:{goal:"完成送审版、锁定版施工图及园林/精装/外墙/专项深化，支撑招标、施工与展示区。",
+      gates:["送审版施工图","图审/内审/第三方精审/BIM","四图点位核对（4.16）","锁定版施工图会签（4.15）","园林/精装/外墙/专项会签"],
+      risks:["错漏碰缺、专业冲突导致现场返工","深化图与施工图/样板/招标图不一致","锁定后仍变更，成本/工期失控"],
+      focus:["依据/深度/交圈/质量","版本：送审/锁定/下发/变更","会签意见闭环","四图点位一致","专项接口与收口"]},
+  S4:{goal:"做好设计巡查、变更、交底、交付协同与后评估，保证设计意图落地、交付标准兑现。",
+      gates:["设计交底","变更审批","交付前四图核对","一房五验","交付后评估"],
+      risks:["变更未批先施、拆分规避审批","交付标准不兑现、整改不闭环","设计问题未沉淀，下一项目重复发生"],
+      focus:["变更分类/原因/影响/审批/台账","巡查频次/问题清单/整改闭环","四图核对/一房五验","后评估案例入库"]},
+  L1:{goal:"完成售楼部、样板间、软装、展示区园林，保证展示区按期开放、所见即所得。",
+      gates:["展示区定位报告","售楼部方案/施工图会签","样板间方案/施工图会签","材料样板/封样","软装摆场/联合验收"],
+      risks:["展示与交付标准不一致，客诉","工期倒排不足，开放节点失守","临时样板间/红线外展示报建合规"],
+      focus:["展示范围/分期/开放条件","方案/材料/软装/灯光","样板封样与验收","开放节点倒排","展示与交付一致"]},
+  L2:{goal:"完成沙盘户模、不利因素、合同贴图、交楼标准、面积核对，保证销售口径与交付一致。",
+      gates:["交楼标准会签","不利因素会签","合同贴图会签","销售面积预测核对","竣工测绘核对"],
+      risks:["销售物料与交付不一致，集体客诉","面积/公摊口径不一致","不利因素遗漏或表述不清"],
+      focus:["沙盘/户模/户型图/合同附图一致","广告法与交付标准","开盘前30/40/60天时限","预测/实测/合同面积口径"]},
+  L3:{goal:"提供技术条件、选型、招标图，支撑招采定标与供方履约，保证技术标准落地。",
+      gates:["技术条件会签","选型会签","招标图/技术规格书","供方入库/考察","履约评价/红黄灯"],
+      risks:["技术条件不清导致招标漏项/变更","品牌/档次超限或与产品线不匹配","供方履约/红黄灯风险"],
+      focus:["参数/品牌/档次/接口/供货范围","招标图/工程量清单/界面划分","目标成本/集采价格","招标前10天提供技术条件","封样/进场验收"]},
+  L4:{goal:"完成详勘、基坑支护、市政接驳与管网配合，为施工提供可靠地质与市政条件。",
+      gates:["勘察方案会签","详勘报告会签","基坑支护设计评审","市政接驳协调"],
+      risks:["勘察滞后影响桩基/支护","基坑支护/降水/监测风险","市政接口/标高/产权不清"],
+      focus:["钻孔/地层/地下水/承载力/抗浮","支护形式/降水/监测/周边管线","接驳点/标高/管径/产权/验收"]},
+  };
+
+  const stages=PM.stages;
+  const isCustom=PM.project?.kind==='custom';
+  const mc=document.getElementById('main-count'); if(mc) mc.textContent=isCustom?stages.filter(s=>s.type==='custom').length:stages.filter(s=>s.type==='main').length;
+  const ml=document.getElementById('main-label'); if(ml&&isCustom) ml.textContent='非项目工作';
+  const tw=document.getElementById('track-count-wrap'); if(tw&&isCustom) tw.hidden=true;
+  const tc=document.getElementById('track-count'); if(tc) tc.textContent=stages.filter(s=>s.type==='track').length;
+  document.getElementById('stage-nav').innerHTML=stages.map(s=>`<a href="#${s.id}"><span class="dot" style="background:${s.color};width:6px;height:6px"></span>${esc(s.name)}</a>`).join('');
+
+  function stageTasks(id){
+    return PM.tasks.filter(t=>t.stage===id&&!t.optional).sort((a,b)=>{
+      const p={里程碑:0,一级:1,二级:2};
+      return (p[a.level]??3)-(p[b.level]??3)||(a.order||a.row)-(b.order||b.row);
+    });
+  }
+  function windowOf(arr){
+    const s=arr.map(t=>t.start).filter(Boolean).sort(), e=arr.map(t=>t.end).filter(Boolean).sort();
+    if(!s.length||!e.length) return '按项目实际';
+    return `${fmt(s[0])} → ${fmt(e[e.length-1])}`;
+  }
+  function outputsOf(arr){
+    const c={}; arr.forEach(t=>(t.outputs||[]).forEach(o=>c[o]=(c[o]||0)+1));
+    return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  }
+  function templatesOf(arr){
+    const c={}; arr.forEach(t=>(t.templates||[]).forEach(x=>c[x]=(c[x]||0)+1));
+    return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>curatedById(x[0])).filter(Boolean);
+  }
+
+  document.getElementById('stages').innerHTML=stages.map(s=>{
+    const arr=stageTasks(s.id), info=INFO[s.id]||{goal:s.purpose,gates:[],risks:[],focus:[]};
+    const done=arr.filter(t=>t.status==='done').length;
+    const pct=arr.length?Math.round(done/arr.length*100):0;
+    const key=arr.slice(0,8);
+    const outs=outputsOf(arr), tpls=templatesOf(arr), ms=arr.filter(t=>t.level==='里程碑').length;
+    return `<section class="stage-card" id="${s.id}" style="--c:${s.color}">
+      <div class="hd"><span class="bar"></span>
+        <div><h2>${esc(s.name)}</h2><div class="sub">${s.type==='main'?'主阶段':s.type==='custom'?'自定义工作':'并行专线'} · ${esc(windowOf(arr))}</div></div>
+        <div class="meta">
+          <div class="m"><div class="k">任务</div><div class="v">${arr.length}</div></div>
+          <div class="m"><div class="k">里程碑</div><div class="v">${ms}</div></div>
+          <div class="m"><div class="k">已完成</div><div class="v">${done}</div></div>
+          <div class="stage-prog"><i style="width:${pct}%"></i></div>
+          <div class="m"><div class="k">完成率</div><div class="v">${pct}%</div></div>
+        </div>
+      </div>
+      <div class="stage-grid">
+        <div class="stage-col">
+          <h3>阶段目标</h3><p style="font-size:12px;color:#374151;margin:0 0 10px;line-height:1.6">${esc(info.goal)}</p>
+          <h3>关键任务 <span>前 ${key.length} 条</span></h3>
+          ${key.map(t=>`<div class="task-mini"><div class="s">${esc(t.seq||'顶层')}</div><div class="n"><a href="javascript:void(0)" onclick="PMU.openTask('${t.id}')">${esc(t.name)}</a> <span style="margin-left:4px">${levelBadge(t)}</span> <a href="javascript:void(0)" style="margin-left:6px;font-size:10px;color:#8C1D2F" onclick="event.stopPropagation();PMU.openQuickLog('${t.id}')">＋记录</a></div></div>`).join('')}
+        </div>
+        <div class="stage-col">
+          <h3>管理闸口</h3><ul>${info.gates.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+          <h3 style="margin-top:12px">主要成果</h3><div class="tags">${outs.map(x=>`<span class="pill">${esc(x)}</span>`).join('')||'<span class="muted small">—</span>'}</div>
+        </div>
+        <div class="stage-col">
+          <h3>关注点</h3><ul>${info.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+          <h3 style="margin-top:12px">风险与红线</h3><ul>${info.risks.map(x=>`<li style="color:#B7791F">${esc(x)}</li>`).join('')}</ul>
+          <h3 style="margin-top:12px">模板</h3><div class="tags">${tpls.map(c=>`<a class="pill" href="${PMU.fileHref(c.path)}" target="_blank" title="${esc(c.path)}" data-path="${esc(c.path)}" onclick="return PMU.openLocalPath(event,this)">${esc(c.label)}</a>`).join('')||'<span class="muted small">—</span>'}</div>
+        </div>
+      </div>
+      <div class="stage-foot"><span>窗口：${esc(windowOf(arr))}</span><span>·</span><span>考核节点 ${arr.filter(t=>t.assess==='是').length} 个</span><a href="plan.html?stage=${s.id}">查看该阶段全部任务 →</a></div>
+    </section>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

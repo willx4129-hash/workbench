@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目设置 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .proj-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .proj-tbl th{background:#F8FAFC;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:#475569}
+  .proj-tbl td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  .proj-tbl tr:hover td{background:#FBFCFE}
+  .proj-tbl .nm{font-weight:700}
+  .proj-tbl .ops{text-align:right;white-space:nowrap}
+  .proj-tbl .ops .btn{margin-left:4px}
+  .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}
+  .info{background:#F8FAFC;border:1px solid var(--line2);border-radius:8px;padding:9px 11px}
+  .info .k{font-size:10.5px;color:var(--muted)}
+  .info .v{font-size:14px;font-weight:700;margin-top:2px}
+  .danger-zone{border:1px solid #EFC9CF;background:#FBE9EC;border-radius:10px;padding:12px 14px;margin-top:12px}
+  @media(max-width:900px){.info-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero" style="padding:22px 26px">
+    <div class="hero-row">
+      <div><h1 style="font-size:22px">项目与模板设置</h1><div class="sub">一个工作台管理多个项目/工作；标准项目可挑选模板任务，空白项目自己建任务，非项目工作用自定义工作台</div></div>
+      <div class="hero-dates"><div class="hero-date"><div class="k">我的项目</div><div class="v" id="p-count">—</div></div><div class="hero-date"><div class="k">标准模板任务</div><div class="v" id="t-count">—</div></div></div>
+    </div>
+  </section>
+
+  <div class="grid-2-eq">
+    <div class="card">
+      <div class="card-h"><h2>当前项目</h2><span class="hint" id="cur-updated"></span></div>
+      <div id="cur-info"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn primary" id="edit">编辑项目设置</button>
+        <button class="btn" id="dup">复制当前项目</button>
+        <a class="btn" href="plan.html">打开计划表</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>新建项目 / 工作台</h2><span class="hint">标准项目 202 条 · 空白 0 条 · 自定义 0 条</span></div>
+      <p class="small muted" style="line-height:1.7;margin:0 0 10px"><b>标准项目</b>：从标准模板勾选要保留的任务，按“拿地 + 相对天数”自动排期。<br><b>空白项目</b>：0 条任务，正常项目计划表，进去后自己新增任务。<br><b>自定义工作台</b>：0 条任务，非项目工作卡片清单；适合制度建设、研究学习、供方管理、汇报材料、临时交办等。<br><span style="color:#94734A">示例模板只出现在右上角项目下拉，不占项目列表；需要时从下拉切过去看用法，改乱了可点“重置示例模板”。</span></p>
+      <button class="btn primary" id="new">＋ 标准项目</button>
+      <button class="btn" id="new-blank" style="margin-left:6px">＋ 空白项目</button>
+      <button class="btn" id="new-custom" style="margin-left:6px">＋ 自定义工作台</button>
+      <button class="btn" id="demo" style="margin-left:6px">重置示例模板</button>
+      <div class="danger-zone" style="margin-top:14px">
+        <div class="small" style="color:#7F1D1D;font-weight:700">注意</div>
+        <div class="small" style="color:#7F1D1D;line-height:1.6">任务数据保存在本机浏览器存储。日常请点右上角 <b>“保存”</b> 把当前项目存成一个文件（含附件），换电脑时点 <b>“打开”</b> 选该文件即可继续；这一页下面的 backups 只是额外的自动备份。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h2>我的项目</h2><span class="hint">示例模板只在右上角项目下拉；这里只列自己的项目</span></div>
+    <table class="proj-tbl"><thead><tr><th>项目 / 工作台</th><th style="width:100px">版本</th><th style="width:110px">拿地/起始</th><th style="width:90px">任务数</th><th style="width:110px">更新时间</th><th style="width:220px"></th></tr></thead><tbody id="proj-body"></tbody></table>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h2>显示与切换</h2><span class="hint">只影响这台电脑的浏览器</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label class="small" style="color:#64748B;min-width:64px">显示比例</label>
+      <select id="ui-scale" class="input" style="width:230px">
+        <option value="auto">自动（推荐，大屏自动放大）</option>
+        <option value="1">100%</option>
+        <option value="1.1">110%</option>
+        <option value="1.2">120%</option>
+        <option value="1.3">130%</option>
+        <option value="1.5">150%</option>
+      </select>
+      <span class="small muted" id="ui-scale-now"></span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+      <label class="small" style="color:#64748B;min-width:64px">页面切换</label>
+      <select id="page-fade" class="input" style="width:230px">
+        <option value="fade">淡入淡出（桌面推荐）</option>
+        <option value="none">直接切换（原始，笔记本推荐）</option>
+      </select>
+      <span class="small muted" id="page-fade-now"></span>
+    </div>
+    <div class="small muted" style="margin-top:7px;line-height:1.65">在大屏上觉得字小、看着累时调大显示比例；选择后页面自动刷新。自动模式按浏览器窗口宽度放大：1800 以上 105%，2200 以上 115%，3000 以上 130%。笔记本刷新不晃眼时，“页面切换”可选直接切换，少 70ms 过渡。</div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h2>保存文件 / 自动备份</h2><span class="hint" id="store-size"></span><span class="hint" style="margin-left:12px">上次备份：<b id="last-backup">—</b></span></div>
+    <div class="small muted" style="margin:0 0 10px;line-height:1.7">日常请用右上角 <b>“保存”</b>（保存成一个文件，可打开、可换电脑）和 <b>“打开”</b>。下面的 backups 是额外的保险，不打开也不影响使用。</div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+      <button class="btn primary" id="manual-save" style="display:none">立即保存到 backups</button>
+      <button class="btn" id="open-backups" style="display:none">打开备份文件夹</button>
+      <label class="chk" style="margin:0 4px"><input id="auto-backup" type="checkbox"> 自动备份</label>
+      <button class="btn" id="exp">导出当前项目（JSON，不含附件）</button>
+      <button class="btn" id="exp-att">导出当前项目 + 附件</button>
+      <label class="btn" style="cursor:pointer">导入项目 JSON<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>
+      <span class="small muted" id="att-size"></span><span class="small muted">附件存储：<b id="att-mode">—</b></span>
+    </div>
+    <div class="small muted" style="margin-top:9px;line-height:1.7" id="backup-status">正在检查备份服务…</div>
+    <div class="small muted" style="margin-top:4px;line-height:1.7">自动备份：内容变化后约 3 分钟写一次，内容没变不重复存；每个项目保留最近 <b>20 份自动</b>、<b>50 份手动</b>，超出自动删除最旧。备份目录：<span class="mono">backups/</span>（在项目文件夹下，可直接复制）。</div>
+    <div class="small muted" style="margin-top:4px;line-height:1.7">“不含附件”只导出任务/设置，文件小、适合日常备份；“含附件”会把上传的文件一起打包成 JSON（base64），文件可能较大，建议只上传项目专用小文件。</div>
+  </div>
+
+  <footer class="footer"><div>技术条线标准模板 · 2026版</div><div>生成日期：2026-11-05</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {esc,fmt}=window.PMU; PMU.renderHeader('settings.html');
+  const S=window.Store, A=window.Attachments;
+  document.getElementById('t-count').textContent=S.standardTaskOptions().length;
+  const SCALE_KEY='pm_ui_scale_v1', scaleSel=document.getElementById('ui-scale');
+  try{ scaleSel.value=localStorage.getItem(SCALE_KEY)||'auto'; }catch(e){}
+  const scaleNow=document.getElementById('ui-scale-now');
+  if(scaleNow) scaleNow.textContent=`当前：${Math.round((window.__PM_UI_ZOOM||1)*100)}%${scaleSel.value==='auto'?'（自动）':''}`;
+  scaleSel.onchange=()=>{ try{localStorage.setItem(SCALE_KEY,scaleSel.value);}catch(e){} location.reload(); };
+  const FADE_KEY='pm_page_fade_v1', fadeSel=document.getElementById('page-fade');
+  try{ fadeSel.value=localStorage.getItem(FADE_KEY)||'fade'; }catch(e){}
+  const fadeNow=document.getElementById('page-fade-now');
+  if(fadeNow) fadeNow.textContent=fadeSel.value==='none'?'当前：直接切换':'当前：淡入淡出';
+  fadeSel.onchange=()=>{ try{localStorage.setItem(FADE_KEY,fadeSel.value);}catch(e){} location.reload(); };
+
+  async function render(){
+    const p=S.current(), list=S.listProjects();
+    const mine=list.filter(x=>!x.isDemo);
+    document.getElementById('p-count').textContent=mine.length;
+    const dupBtn=document.getElementById('dup'); if(dupBtn) dupBtn.hidden=!!p.isDemo;
+    document.getElementById('cur-updated').textContent='更新于 '+p.updatedAt;
+    document.getElementById('cur-info').innerHTML=`<div class="info-grid">
+      <div class="info"><div class="k">项目名称</div><div class="v">${esc(p.name)}</div></div>
+      <div class="info"><div class="k">版本</div><div class="v">${esc(p.version)}</div></div>
+      <div class="info"><div class="k">${p.kind==='custom'?'起始日期':'拿地日期'}</div><div class="v">${esc(p.landDate||'—')}</div></div>
+      <div class="info"><div class="k">任务数</div><div class="v">${p.tasks.length}</div></div>
+      <div class="info"><div class="k">展示区开放</div><div class="v">${esc(p.openDate||'—')}</div></div>
+      <div class="info"><div class="k">预售证</div><div class="v">${esc(p.preSaleDate||'—')}</div></div>
+      <div class="info"><div class="k">本机数据</div><div class="v">${Math.round(S.storageSize()/1024)} KB</div></div>
+      <div class="info"><div class="k">附件</div><div class="v" id="att-count">—</div></div>
+    </div>`;
+    try{
+      document.getElementById('proj-body').innerHTML=mine.length?mine.map(x=>`<tr>
+      <td class="nm">${esc(x.name)}${x.kind==='custom'?' <span class="pill" style="margin-left:5px;background:#E8F3EE;color:#2F7D78">自定义</span>':''}${x.source==='空白项目'?' <span class="pill" style="margin-left:5px;background:#F1F5F9;color:#475569">空白</span>':''}${x.id===p.id?' <span class="pill" style="margin-left:5px">当前</span>':''}</td>
+      <td>${esc(x.version)}</td><td>${esc(x.landDate)}</td><td>${x.taskCount||0}</td>
+      <td>${esc(x.updatedAt||'')}</td>
+      <td class="ops">
+        <button class="btn sm" onclick="switchP('${x.id}')">切换</button>
+        <button class="btn sm" onclick="editP('${x.id}')">编辑</button>
+        <button class="btn sm" onclick="dupP('${x.id}')">复制</button>
+        <button class="btn sm danger" onclick="delP('${x.id}')">删除</button>
+      </td></tr>`).join('') : `<tr><td colspan="6" class="small muted" style="padding:18px 10px">还没有自己的项目。示例模板只在右上角项目下拉里；点上方“＋ 标准项目”或“＋ 空白项目”新建。</td></tr>`;
+    }catch(e){ document.getElementById('proj-body').innerHTML=`<tr><td colspan="6" style="color:#B4424E">渲染失败：${esc(e.message)}（list=${mine.length}）</td></tr>`; }
+    document.getElementById('store-size').textContent=`浏览器存储约 ${Math.round(S.storageSize()/1024)} KB`;
+    const lb=S.lastBackup(); document.getElementById('last-backup').textContent=lb?new Date(lb).toLocaleDateString():'尚未备份';
+    document.getElementById('att-mode').textContent=A.mode();
+    const attCount=p.tasks.reduce((a,t)=>a+((t.attachments||[]).length),0);
+    if(!attCount){
+      document.getElementById('att-count').textContent='0 B';
+      document.getElementById('att-size').textContent='当前项目附件 0 B';
+    }else{
+      A.totalSize(p.id).then(size=>{
+        const el=document.getElementById('att-count'); if(el) el.textContent=A.humanSize(size)||'0 B';
+        const el2=document.getElementById('att-size'); if(el2) el2.textContent=`当前项目附件 ${A.humanSize(size)||'0 B'}`;
+      }).catch(()=>{});
+    }
+  }
+
+  window.switchP=id=>{S.setCurrent(id);location.href='index.html';};
+  window.editP=id=>{S.setCurrent(id);PMU.openProjectForm('edit');};
+  window.dupP=id=>{if(confirm('复制该项目？附件不复制。')){S.duplicateProject(id);location.reload();}};
+  window.delP=async id=>{
+    const item=S.listProjects().find(x=>x.id===id);
+    if(item&&item.isDemo){alert('示例模板不可删除；如需恢复示例数据，请点“重置示例模板”。');return;}
+    if(S.listProjects().length<=1){alert('至少保留一个项目');return;}
+    if(!confirm('确认删除该项目？任务与设置将删除，附件建议先导出备份。')) return;
+    try{ await A.deleteByProject(id); }catch(e){}
+    S.deleteProject(id); location.reload();
+  };
+
+  document.getElementById('edit').onclick=()=>PMU.openProjectForm('edit');
+  document.getElementById('new').onclick=()=>PMU.openProjectForm('new');
+  document.getElementById('new-blank').onclick=()=>PMU.openProjectForm('new-blank');
+  document.getElementById('new-custom').onclick=()=>PMU.openProjectForm('new-custom');
+  document.getElementById('dup').onclick=()=>{if(confirm('复制当前项目？附件不复制。')){S.duplicateProject(S.currentId());location.reload();}};
+  document.getElementById('demo').onclick=async()=>{
+    if(!confirm('重置示例模板？示例项目里的修改会恢复为初始示例数据，不影响其他项目。')) return;
+    await S.resetDemo();
+    location.href='index.html';
+  };
+
+  function download(obj,name){
+    const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+  }
+  document.getElementById('manual-save').onclick=async()=>{
+    await PMBackup.manualSave();
+    const lb=S.lastBackup(); const el=document.getElementById('last-backup'); if(el) el.textContent=lb?new Date(lb).toLocaleDateString():'尚未备份';
+    refreshBackup();
+  };
+  document.getElementById('open-backups').onclick=async()=>{
+    const ok=await PMBackup.openFolder(); if(!ok) alert('作品集演示版：备份功能仅在本机工作台可用。');
+  };
+  document.getElementById('auto-backup').checked=PMBackup.enabled();
+  document.getElementById('auto-backup').onchange=e=>{ PMBackup.setEnabled(e.target.checked); refreshBackup(); };
+  async function refreshBackup(){
+    const el=document.getElementById('backup-status'); if(!el) return;
+    const s=await PMBackup.status();
+    if(!s.available){ el.textContent='作品集演示版：自动备份仅在本机工作台可用；可用下方“导出当前项目（JSON）”手动备份。'; return; }
+    const st=s.stats||{auto:{count:0,size:0},manual:{count:0,size:0},total:0};
+    el.textContent=`自动备份 ${st.auto.count} 份（${A.humanSize(st.auto.size)}） · 手动保存 ${st.manual.count} 份（${A.humanSize(st.manual.size)}） · 合计 ${A.humanSize(st.total)} · 自动备份${PMBackup.enabled()?'开启':'关闭'}`;
+  }
+  refreshBackup();
+
+  document.getElementById('exp').onclick=()=>{
+    const p=S.current(); download(S.exportProject(p.id),`${p.name}_项目数据.json`); S.markBackup(); render();
+  };
+  document.getElementById('exp-att').onclick=async()=>{
+    const p=S.current(); const size=await A.totalSize(p.id);
+    if(size>80*1024*1024 && !confirm(`附件约 ${A.humanSize(size)}，导出文件会很大，继续？`)) return;
+    const data=S.exportProject(p.id); data.attachments=await A.exportAll(p.id); data.includeAttachments=true;
+    download(data,`${p.name}_项目数据_含附件.json`); S.markBackup(); render();
+  };
+  document.getElementById('imp').onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const obj=JSON.parse(await f.text());
+      const p=S.importProject(obj);
+      if(obj.attachments&&obj.attachments.length) await A.importAll(p.id,obj.attachments);
+      alert('导入成功：'+p.name); location.href='index.html';
+    }catch(err){alert('导入失败：'+err.message);}
+  };
+
+  render();
+  if(new URLSearchParams(location.search).get('new')==='1') setTimeout(()=>PMU.openProjectForm('new'),250);
+})();
+</script>
+</body>
+</html>

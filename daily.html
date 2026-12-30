@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日管理 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .daily-head{background:linear-gradient(118deg,#143A6B 0%,#1D4E8C 56%,#2E6DA8 100%);border:0;border-radius:14px;box-shadow:0 8px 24px rgba(20,58,107,.22);padding:14px 18px 0;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+  .daily-head:after{content:"";position:absolute;right:-70px;top:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%);pointer-events:none}
+  .dh-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .dh-title{font-size:19px;font-weight:800;color:#fff;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+  .dh-date{font-size:12px;font-weight:500;color:#CFDFF4}
+  .dh-proj{font-size:11px;color:#E2EDFC;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:99px;padding:2px 8px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dh-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .dh-nav .input{height:30px;width:140px;font-size:12px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff;color-scheme:dark}
+  .dh-actions{display:flex;align-items:center;gap:5px}
+  .dh-actions .btn,.dh-nav .btn{height:30px;padding:0 9px;font-size:12px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+  .dh-actions .btn:hover,.dh-nav .btn:hover{background:rgba(255,255,255,.22)}
+  .dh-actions .btn.primary{background:#fff;border-color:#fff;color:#173A66;font-weight:700}
+  .dh-actions .btn.primary:hover{background:#EAF2FC}
+  .daily-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:transparent;border:0;border-top:1px solid rgba(255,255,255,.2);border-radius:0;box-shadow:none;padding:9px 0 11px;margin:11px 0 0;position:relative;z-index:1}
+  .daily-summary .ds{display:flex;align-items:baseline;gap:6px;padding:0 14px;border-right:1px solid rgba(255,255,255,.18);min-width:0}
+  .daily-summary .ds:first-child{padding-left:0}
+  .daily-summary .ds:last-child{border-right:0;padding-right:0}
+  .daily-summary .ds b{font-size:19px;font-weight:800;color:#fff;line-height:1.2}
+  .daily-summary .ds span{font-size:11px;color:#C9DBF3;white-space:nowrap}
+  .daily-summary .ds em{font-style:normal;font-size:10px;color:#9FB9D9;margin-left:2px}
+  .daily-layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:14px;align-items:start}
+  .daily-main,.daily-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .daily-side{position:sticky;top:70px;max-height:calc(100vh - 86px);overflow:hidden;padding-right:2px;gap:8px}
+  .rail-head{flex:none;padding:2px 4px 0}
+  .rail-head h2{margin:0;font-size:16px;font-weight:800;color:#1F2937;letter-spacing:.2px}
+  .rail-head p{margin:2px 0 0;font-size:11px;color:#94A3B8}
+  .rail-scroll{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1;padding-right:2px;scrollbar-width:thin}
+  .rail-scroll .card{padding-top:0}
+  .rail-scroll .card-h{position:sticky;top:0;z-index:2;background:#fff;padding-top:14px;padding-bottom:8px;margin-bottom:0;border-bottom:1px solid #F1F5F9}
+  .rail-card{padding:14px 16px}
+  .rail-card .card-h{margin-bottom:6px}
+  .rail-desc{font-size:10.5px;color:#94A3B8;margin:2px 0 4px;line-height:1.45}
+  .rail-item{padding:9px 0;border-bottom:1px solid var(--line2)}
+  .rail-item:last-child{border-bottom:0;padding-bottom:2px}
+  .rail-item-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:18px}
+  .rail-reason{font-size:10px;font-weight:700;color:#B7791F;white-space:nowrap}
+  .rail-reason.over,.rail-reason.r0{color:#B4424E}
+  .rail-reason.r2{color:#6B4FA0}
+  .rail-reason.r4{color:#2F6F9F}
+  .rail-item-date{margin-left:auto;font-size:10px;color:#94A3B8;white-space:nowrap}
+  .rail-added{font-size:10px;color:#2F7D5A;margin-left:auto;white-space:nowrap}
+  .rail-item-name{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.45;margin-top:3px;cursor:pointer;word-break:break-word}
+  .rail-item-name:hover{color:var(--brand)}
+  .rail-item-meta{font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rail-item-dates{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#94A3B8;margin-top:3px}
+  .rail-item-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .rail-item-actions .btn.sm{height:24px;padding:0 8px;font-size:10.5px}
+  .rail-all{margin-top:7px}
+  .rail-empty{font-size:11px;color:#94A3B8;padding:6px 0}
+  .rail-kind{font-size:9.5px;color:#94A3B8;border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-right:3px}
+  .rail-note{font-size:10.5px;color:#94A3B8;margin-top:6px}
+  .due-tag{font-size:10px;font-weight:700;color:#B7791F;white-space:nowrap}
+  .due-tag:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}
+  .due-tag.over{color:#B4424E}
+  #tab-actions,#tab-meetings,#tab-review{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .main-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .main-tab{border:0;background:transparent;padding:8px 11px;font-size:13px;color:#64748B;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--font);white-space:nowrap}
+  .main-tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+  .main-tab .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#F1F5F9;color:#64748B;font-size:10px;margin-left:3px;text-align:center}
+  .main-tab.on .n{background:var(--brand-soft);color:var(--brand)}
+  .daily-layout .card{padding:15px 18px}
+  .fc-title{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+  .fc-title h2{margin:0;font-size:14.5px;letter-spacing:.2px}
+  .step{width:19px;height:19px;border-radius:50%;background:#E8F0FA;color:#1D4E8C;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .focus-card{padding:12px 16px 13px}
+  .focus-card .card-h{margin-bottom:5px}
+  .focus-note-input{width:100%;min-height:76px;border:1px solid transparent;border-bottom:1px dashed #D8E2EF;background:transparent;border-radius:7px;padding:6px 8px;font-size:13px;line-height:1.6;font-family:var(--font);color:#1F2937;outline:none;resize:vertical}
+  .focus-note-input:hover{background:#F8FAFC;border-bottom-color:#BFD3EE}
+  .focus-note-input:focus{background:#fff;border-color:#BFD3EE;border-bottom-style:solid;box-shadow:0 0 0 3px rgba(29,78,216,.08)}
+  .focus-note-actions{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .fx-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto;margin-top:8px}
+  .fx-row{display:flex;align-items:flex-start;gap:7px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:12px;color:#1F2937;cursor:pointer;background:#fff}
+  .fx-row:hover{background:#F8FAFC}
+  .fx-row input{width:auto;margin-top:2px}
+  .fx-row span{line-height:1.45}
+  .quick-templates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .qt-chip{border:1px solid #E8C9CE;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:var(--font)}
+  .qt-chip:hover{background:#FBE9EC}
+  .tpl-list{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  .tpl-group{margin-bottom:7px}
+  @media(max-width:700px){.tpl-list{grid-template-columns:1fr}}
+  .tpl-group h5{margin:0 0 4px;font-size:10.5px;color:#94A3B8;font-weight:700}
+  .tpl-group .qt-chip{background:#fff;border-color:var(--line);color:#475569;font-size:11px;padding:3px 8px}
+  .tpl-group .qt-chip:hover{border-color:#E8C9CE;color:var(--brand);background:var(--brand-soft)}
+  .add-card .card-h{margin-bottom:9px}
+  .add-row1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .add-row1 .input{height:36px;width:100%}
+  .add-rel-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr) 132px;gap:8px;margin-top:7px;align-items:center}
+  .add-rel-row .input{height:34px;width:100%}
+  .add-rel-row .task-pick{height:34px}
+  .task-pick-main{height:36px}
+  .add-btns{display:flex;gap:6px}
+  .add-btns .btn{height:36px;white-space:nowrap}
+  .add-more-toggle{margin-top:7px;border:0;background:transparent;color:#94A3B8;font-size:11px;cursor:pointer;padding:0;font-family:var(--font)}
+  .add-more-toggle:hover{color:#1D4E8C}
+  .add-more{display:flex;flex-direction:column;gap:7px;margin-top:7px}
+  .add-more-grid{display:grid;grid-template-columns:130px 100px 130px 100px;gap:8px;align-items:center}
+  .add-more-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:8px;align-items:center}
+  .add-more .input{height:34px;width:100%}
+  .add-more .task-pick{height:34px}
+  .task-pick{display:flex;align-items:center;gap:6px;min-width:0;border:1px dashed var(--line);border-radius:8px;padding:3px 6px 3px 9px;height:36px;background:#fff}
+  .task-pick .tp-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#64748B}
+  .item-filters{display:flex;gap:4px;flex-wrap:wrap}
+  .d-filter{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:11.5px;color:#475569;cursor:pointer;font-family:var(--font)}
+  .d-filter.on{background:var(--brand-soft);border-color:#E8C9CE;color:var(--brand);font-weight:700}
+  .d-list{display:flex;flex-direction:column}
+  .d-item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;padding:10px 4px;border-bottom:1px solid var(--line2);align-items:start;cursor:pointer}
+  .d-item .d-edit{cursor:default}
+  .d-item:last-child{border-bottom:0}
+  .d-item.done .d-title{text-decoration:line-through;color:#94A3B8}
+  .d-item.done{opacity:.78}
+  .d-item.blocked{background:linear-gradient(90deg,#FEF9F9 0,#fff 46%)}
+  .d-item.pinned{background:linear-gradient(90deg,#FFFBF7 0,#fff 34%);box-shadow:inset 3px 0 0 #E8C9CE}
+  .d-carry-tag{font-size:9.5px;color:#94A3B8;border:1px solid var(--line);border-radius:3px;padding:0 4px;white-space:nowrap}
+  .d-flag-btn{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#B0BAC9;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;transition:.15s}
+  .d-flag-btn:hover{color:var(--brand);border-color:#D9C7B8}
+  .d-flag-btn.on{color:#fff;background:var(--brand);border-color:var(--brand)}
+  .d-check{width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.5px solid #CBD5E1;background:#fff;color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .d-check.on{background:#2F7D5A;border-color:#2F7D5A}
+  .d-check:hover{border-color:#2F7D5A}
+  .d-title-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .d-work{font-size:10.5px;font-weight:600;background:none;border:0;padding:0;color:#2F7D5A;cursor:pointer;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+  .d-work:hover{text-decoration:underline}
+  .d-title{font-size:13.5px;font-weight:700;color:#1F2937;line-height:1.4;word-break:break-word}
+  .d-status{font-size:10.5px;font-weight:600;color:#64748B}
+  .d-status:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:3px;vertical-align:1px}
+  .d-status.doing{color:#2F6F9F}
+  .d-status.done{color:#2F7D5A}
+  .d-status.carried,.d-status.waiting{color:#B7791F}
+  .d-pri{font-size:10px;font-weight:700;color:#94A3B8}
+  .d-pri.high{color:#B4424E}
+  .d-flag{font-size:10px;font-weight:700;color:#B4424E}
+  .d-meta{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:11px;color:#64748B;margin-top:4px;align-items:center}
+  .d-cat{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#64748B}
+  .d-cat:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c,#94A3B8);flex:none}
+  .d-meta a{color:#8C1D2F;text-decoration:none}
+  .d-meta a:hover{text-decoration:underline}
+  .d-cat{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px}
+  .d-result,.d-blocker{margin-top:5px;font-size:11.5px;line-height:1.45;border-radius:0;padding:2px 0 2px 7px;white-space:pre-wrap;background:none}
+  .d-result{border-left:2px solid #CDEBD8;color:#475569}
+  .d-blocker{border-left:2px solid #EFC9CF;color:#7F1D1D}
+  .d-ops{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:230px}
+  .d-ops .btn.sm{height:26px;padding:0 7px;font-size:10.5px}
+  .d-edit{grid-column:1/-1;margin-top:6px;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:10px}
+  .e-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 9px}
+  .e-grid label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#64748B;font-weight:700}
+  .e-grid input,.e-grid select,.e-grid textarea{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12px;font-family:var(--font);color:#1F2937;background:#fff;outline:none;width:100%}
+  .e-grid input[type=checkbox]{width:auto;padding:0;margin:0}
+  .e-grid textarea{resize:vertical;line-height:1.45}
+  .e-full{grid-column:1/-1}
+  .e-rel{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line2)}
+  .e-rel-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#64748B}
+  .e-rel-k{font-size:10px;font-weight:700;color:#94A3B8;min-width:52px}
+  .e-rel-row .e-work{flex:1;min-width:180px;height:30px;border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:12px;font-family:var(--font);background:#fff;color:#1F2937}
+  .e-task-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#64748B}
+  .e-task-line .e-task-label{font-weight:700;color:#374151}
+  .e-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .e-head-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .e-head-title b{font-size:12px;color:#374151}
+  .e-head-title span{font-size:10.5px;color:#94A3B8}
+  .e-head-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .e-rel-btn{height:28px;padding:0 10px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .e-rel-btn.task{color:#1D4E8C}
+  .e-rel-btn.work{color:#2F7D78}
+  .e-rel-btn:hover:not(:disabled){background:#F8FAFC;border-color:#CBD5E1}
+  .e-rel-btn:disabled{color:#94A3B8;opacity:.6;cursor:not-allowed;background:#fff}
+  .wp-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+  .wp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 9px;font-family:var(--font);font-size:12px;color:#1F2937;cursor:pointer;text-align:left}
+  .wp-row:hover{border-color:#C4D9E8;background:#F8FAFC}
+  .wp-row.on{border-color:#C6E4DC;background:#E6F3F0}
+  .wp-row .wp-meta{font-size:10px;color:#94A3B8;white-space:nowrap}
+  .wp-current-label{font-size:9.5px;font-weight:700;color:#94A3B8;letter-spacing:.3px;margin:0 0 4px}
+  .wp-current-label.none{color:#B0BAC9}
+  .wp-current{font-size:9px;color:#2F7D78;background:#E6F3F0;border:1px solid #C6E4DC;border-radius:3px;padding:0 4px;margin-left:5px}
+  .wp-new{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)}
+  .wp-new .input{flex:1;height:32px}
+  .e-grid label.e-check{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:6px;font-size:11px;color:#64748B;font-weight:600}
+  .e-file-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .e-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .e-actions .e-del{margin-left:auto;color:#B4424E;border-color:#EFC9CF}
+  .e-actions .e-del:hover{background:#FBE9EC}
+  .recent-card{padding:10px 14px}
+  .recent-card summary{cursor:pointer;font-size:12px;font-weight:700;color:#64748B;list-style:none}
+  .recent-card summary::-webkit-details-marker{display:none}
+  .recent-card summary:before{content:"▸";display:inline-block;margin-right:5px;color:#94A3B8;transition:.15s}
+  .recent-card details[open] summary:before{transform:rotate(90deg)}
+  .recent-card details[open] summary{margin-bottom:4px}
+  .recent-row{display:flex;align-items:center;gap:6px;width:100%;border:0;background:#fff;border-bottom:1px dashed var(--line2);padding:7px 2px;font-size:11.5px;color:#374151;cursor:pointer;text-align:left;font-family:var(--font)}
+  .recent-row:hover{background:#F8FAFC}
+  .recent-row:last-child{border-bottom:0}
+  .recent-date{font-weight:700;color:#1F2937;width:92px;flex:none}
+  .recent-meta{margin-left:auto;color:#94A3B8;white-space:nowrap}
+  .howto{margin:0;padding-left:18px;font-size:11.5px;line-height:1.65;color:#475569}
+  .howto li{margin:2px 0}
+  .meeting-form{background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+  .meeting-form .mf-grid{display:grid;grid-template-columns:minmax(0,1fr) 100px 150px;gap:7px}
+  .meeting-form .mf-grid + .mf-grid{margin-top:7px;grid-template-columns:1fr 1fr 1fr}
+  .meeting-form input,.meeting-form textarea,.meeting-form select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;font-family:var(--font);color:#1F2937;background:#fff;outline:none;width:100%}
+  .meeting-form textarea{resize:vertical;line-height:1.45}
+  .meeting-form .mf-label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#64748B;margin-top:7px}
+  .meeting-form .chk{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#64748B;margin-top:7px;font-weight:600}
+  .meeting-form .chk input{width:auto;height:auto;padding:0;margin:0}
+  .mf-fu-list{display:flex;flex-direction:column;gap:5px}
+  .mf-fu-note{font-weight:400;color:#94A3B8;font-size:10px}
+  .mf-fu-row{display:grid;grid-template-columns:minmax(0,1fr) 126px 24px;gap:6px;align-items:center}
+  .mf-fu-row input{height:32px}
+  .mf-fu-del{width:24px;height:24px;border:0;background:transparent;color:#C0CBD9;cursor:pointer;font-size:15px;padding:0}
+  .mf-fu-del:hover{color:#B4424E}
+  .mf-fu-add{margin-top:5px}
+  .mf-files{border:1px dashed var(--line);border-radius:7px;padding:7px 9px;margin-top:7px}
+  .mf-files-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;color:#64748B}
+  #m-files{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .mf-file{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:10.5px;color:#475569;max-width:100%}
+  .mf-file button{border:0;background:none;color:#94A3B8;cursor:pointer;padding:0;font-size:13px;line-height:1}
+  .mf-actions{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .meeting-item{display:block;padding:10px 2px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:8px;transition:background .15s}
+  .meeting-item:last-child{border-bottom:0}
+  .meeting-item:hover{background:#FCFCFA}
+  .meeting-item.editing{background:#FCFCFA;box-shadow:inset 2px 0 0 #DCE7F5;padding-left:8px;padding-right:8px;margin:0 -6px}
+  .meeting-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .meeting-tools{margin-left:auto;display:flex;align-items:center;gap:1px}
+  .meeting-tools .mt-fav{margin-left:0}
+  .mt-icon{width:26px;height:26px;border:0;background:transparent;color:#A8B3C2;cursor:pointer;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .mt-icon:hover{background:#F1F5F9;color:#475569}
+  .mt-icon.danger:hover{background:#FBE9EC;color:#B4424E}
+  .mt-icon svg{width:15px;height:15px}
+  .mt-fav{margin-left:auto;border:0;background:transparent;color:#C0CBD9;cursor:pointer;padding:1px;display:inline-flex;border-radius:4px}
+  .mt-fav:hover{color:#B7791F;background:#FBF1E2}
+  .mt-fav.on{color:#B7791F}
+  .mt-fav.on svg{fill:currentColor}
+  .meeting-type{font-size:9.5px;color:#94A3B8;border:1px solid var(--line);border-radius:3px;padding:0 4px;white-space:nowrap}
+  .meeting-time{font-size:11px;color:#64748B;font-weight:700}
+  .meeting-title{font-size:13px;font-weight:700;color:#1F2937}
+  .meeting-meta{font-size:10.5px;color:#94A3B8;margin-top:2px}
+  .meeting-block{margin-top:6px;font-size:11.5px;color:#475569;line-height:1.5}
+  .meeting-block .k{font-size:9.5px;font-weight:700;color:#94A3B8;letter-spacing:.3px;margin-right:5px}
+  .mt-fu-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+  .mt-fu-head .k{margin-right:0}
+  .mt-fu{display:block;padding-left:10px;position:relative;white-space:normal}
+  .mt-fu:before{content:"";width:4px;height:4px;border-radius:50%;background:#CBD5E1;position:absolute;left:1px;top:7px}
+  .mt-fu-date{font-size:9px;color:#94A3B8;border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-right:5px;white-space:nowrap}
+  .mfile-list{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow:auto}
+  .mfile-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+  .mfile-open{flex:1;border:0;background:transparent;text-align:left;font-family:var(--font);font-size:12px;color:#1F2937;cursor:pointer;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mfile-open:hover{color:var(--brand);text-decoration:underline}
+  .mfile-kind{font-size:9.5px;color:#94A3B8;border:1px solid var(--line);border-radius:3px;padding:0 4px;white-space:nowrap}
+  .mfile-del{border:0;background:transparent;color:#C0CBD9;font-size:11px;cursor:pointer;padding:0;font-family:var(--font)}
+  .mfile-del:hover{color:#B4424E}
+  .mfile-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+  .meeting-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .meeting-actions .btn.sm{height:25px;padding:0 8px;font-size:10.5px}
+  .meeting-edit-slot:empty{display:none}
+  .meeting-item .meeting-form{margin:8px 0 0;background:#F8FAFC}
+  .mf-dirty{font-size:9.5px;color:#B7791F;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;padding:1px 5px}
+  #m-save.dirty{animation:savePulse 1.4s ease-in-out infinite}
+  #m-save.needs-save{outline:2px solid rgba(140,29,47,.35);outline-offset:2px;animation:saveNudge .45s ease-in-out 2}
+  @keyframes savePulse{0%,100%{box-shadow:0 0 0 0 rgba(140,29,47,0)}50%{box-shadow:0 0 0 4px rgba(140,29,47,.12)}}
+  @keyframes saveNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+  .meeting-h-actions{display:flex;gap:6px}
+  .mh-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .mh-bar .input{flex:1;height:32px}
+  .mh-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .mh-filters .btn.sm{height:26px;padding:0 8px;font-size:10.5px}
+  .mh-range.on{background:#E8F1F7;border-color:#C4D9E8;color:#1D4E8C}
+  .mh-date-range{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .mh-date-range input{height:26px;padding:0 5px;border:1px solid var(--line);border-radius:5px;font-family:var(--font);font-size:10.5px;color:#475569;background:#fff}
+  .mh-list{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+  .mh-item{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+  .mh-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .mh-date{font-size:11px;font-weight:700;color:#64748B}
+  .mh-time{font-size:10.5px;color:#94A3B8}
+  .mh-title{font-size:12.5px;font-weight:700;color:#1F2937}
+  .mh-meta{font-size:10.5px;color:#64748B;margin-top:3px}
+  .mh-dec{font-size:11px;color:#475569;margin-top:4px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mh-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:10.5px;color:#94A3B8}
+  .mh-fav{margin-left:auto;border:0;background:transparent;color:#C0CBD9;cursor:pointer;padding:1px;display:inline-flex;border-radius:4px}
+  .mh-fav:hover{color:#B7791F;background:#FBF1E2}
+  .mh-fav.on{color:#B7791F}
+  .mh-fav.on svg{fill:currentColor}
+  .mh-bar .btn.on{background:#FBF1E2;border-color:#F2D9A8;color:#9A6A1E}
+  .msg-textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--font);font-size:12.5px;line-height:1.7;color:#1F2937;background:#fff;resize:vertical;outline:none}
+  .msg-textarea:focus{border-color:#C4D9E8;box-shadow:0 0 0 3px rgba(29,78,216,.08)}
+  .review-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .review-grid label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#64748B;font-weight:700}
+  .review-grid textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:12px;font-family:var(--font);line-height:1.5;resize:vertical;outline:none;background:#FCFDFE;color:#1F2937}
+  .review-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .tp-list{max-height:430px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px}
+  .tp-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line2);background:#fff;padding:8px 10px;text-align:left;cursor:pointer;font-size:12px;font-family:var(--font)}
+  .tp-row:hover{background:#F8FAFC}
+  .tp-row.current{background:#F8FBFF}
+  .tp-row.current:hover{background:#E8F1F7}
+  .tp-row:last-child{border-bottom:0}
+  .tp-current-label{font-size:9.5px;font-weight:700;color:#94A3B8;letter-spacing:.3px;padding:7px 10px 4px;background:#F8FAFC}
+  .tp-current-label.none{color:#B0BAC9}
+  .tp-current{font-size:9px;color:#1D4E8C;background:#E8F1F7;border:1px solid #D6E4FA;border-radius:3px;padding:0 4px;margin-right:4px}
+  .tp-divider{height:1px;background:var(--line2);margin:0}
+  .tp-seq{color:#94A3B8;font-size:11px}
+  .tp-name{font-weight:600;color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tp-meta{font-size:10.5px;color:#94A3B8;white-space:nowrap}
+  .report-text{width:100%;min-height:420px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;font-family:var(--font);line-height:1.6;resize:vertical;outline:none;color:#1F2937}
+  .empty-daily{padding:20px 8px;text-align:center;color:#94A3B8;font-size:12px}
+  [hidden]{display:none!important}
+  @media(max-width:1450px){.daily-side{top:104px}}
+  @media(max-width:1100px){
+    .daily-layout{grid-template-columns:1fr}
+    .daily-side{position:static;display:flex;flex-direction:column;max-height:none;overflow:visible}
+    .rail-scroll{overflow:visible;max-height:none;flex:none}
+    .rail-scroll .card{padding-top:15px}
+    .rail-scroll .card-h{position:static;padding-top:0;border-bottom:0;padding-bottom:0;margin-bottom:6px}
+    .daily-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}
+    .daily-summary .ds{padding:3px 8px}
+    .main-tabs{overflow-x:auto;scrollbar-width:none}
+    .main-tabs::-webkit-scrollbar{display:none}
+    .add-row1{grid-template-columns:minmax(0,1fr) auto}
+    .add-rel-row{grid-template-columns:1fr 1fr}
+    .add-rel-row .task-pick{grid-column:1/-1}
+    .add-more-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:760px){
+    .dh-nav{margin-left:0;width:100%}
+    .dh-nav .input{flex:1;width:auto}
+    .dh-actions{margin-left:0;width:100%;justify-content:flex-end}
+    .daily-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .daily-summary .ds{border-right:0;padding:3px 6px}
+    .daily-summary .ds b{font-size:17px}
+    .add-row1{grid-template-columns:1fr}
+    .add-btns{grid-column:1/-1}
+    .add-btns .btn{flex:1;justify-content:center}
+    .add-rel-row{grid-template-columns:1fr}
+    .add-more-grid{grid-template-columns:1fr 1fr}
+    .d-item{grid-template-columns:24px minmax(0,1fr)}
+    .d-ops{grid-column:2;justify-content:flex-start;max-width:none}
+    .e-grid{grid-template-columns:1fr 1fr}
+    .review-grid{grid-template-columns:1fr}
+    .daily-side{grid-template-columns:1fr}
+    .meeting-form .mf-grid{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.no-print,.daily-side,.dh-nav,.dh-actions,.quick-templates,.d-ops,.d-edit,.meeting-form,.review-actions,.add-card{display:none!important}
+    .page{padding:0}
+    .daily-head{background:#fff!important;color:#111;border:1px solid #ddd;box-shadow:none;padding:8px 10px;margin-bottom:8px}
+    .daily-head:after{display:none}
+    .dh-title,.daily-summary .ds b{color:#111!important}
+    .dh-date,.dh-proj,.daily-summary .ds span,.daily-summary .ds em{color:#555!important}
+    .dh-proj{border-color:#ddd}
+    .daily-summary{border-top:1px solid #ddd}
+    .daily-summary .ds{border-right:1px solid #eee}
+    .daily-layout{display:block}
+    .daily-main{gap:8px}
+    .card{box-shadow:none;border:1px solid #ddd;margin-bottom:8px;break-inside:avoid;padding:10px 12px}
+    .d-item{grid-template-columns:20px 1fr;padding:6px 0}
+    .d-check{border-color:#999}
+    .d-title{font-size:12px}
+    .d-meta,.d-result,.d-blocker{font-size:10px}
+    .focus-note-input,.review-grid textarea{border:0;background:#fff;resize:none;padding:0;min-height:auto;font-size:11px;height:auto}
+    .review-grid{gap:4px 10px}
+  }
+</style>
+<style id="ui-refresh">
+  /* 与全局品牌一致的深墨+酒红头部 */
+  .daily-head{background:linear-gradient(118deg,#1B232E 0%,#273140 55%,#47232B 100%);box-shadow:0 12px 28px rgba(27,35,46,.20)}
+  .daily-head:after{background:radial-gradient(circle,rgba(180,35,53,.30),transparent 66%)}
+  .dh-date{color:#C9D2DE}
+  .dh-proj{color:#E7EBF1;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.07)}
+  .dh-nav .input{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.24)}
+  .dh-actions .btn,.dh-nav .btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22)}
+  .dh-actions .btn:hover,.dh-nav .btn:hover{background:rgba(255,255,255,.20)}
+  .dh-actions .btn.primary{background:#fff;border-color:#fff;color:#6E1624}
+  .dh-actions .btn.primary:hover{background:#F6EEF0}
+  .daily-summary .ds span{color:#C8D1DD}
+  .daily-summary .ds em{color:#9FAEBF}
+  .daily-summary .ds b{font-variant-numeric:tabular-nums}
+  .step{background:var(--brand-soft);color:var(--brand)}
+  .main-tabs{gap:4px;border-bottom-color:#E4DFD5}
+  .main-tab{padding:9px 13px;border-radius:8px 8px 0 0;transition:color .16s ease,background .16s ease}
+  .main-tab:hover{color:var(--brand);background:#FBF7F5}
+  .main-tab.on{background:var(--brand-soft2)}
+  .focus-note-input:hover{background:#FAF8F4;border-bottom-color:#D8CFC2}
+  .focus-note-input:focus{border-color:#D5BFC4;border-bottom-style:solid;box-shadow:var(--ring)}
+  .add-more-toggle:hover{color:var(--brand)}
+  .d-item{border-radius:10px;padding:10px 6px;margin:0 -6px;transition:background .15s ease}
+  .d-item:hover{background:#FBF9F4}
+  .d-item.blocked:hover{background:linear-gradient(90deg,#FDF4F4 0,#FBF9F4 60%)}
+  .d-title{font-weight:700;letter-spacing:.05px}
+  .empty-daily{padding:26px 12px;text-align:center;color:#87919D;font-size:12.5px;line-height:1.65;background:linear-gradient(180deg,#FCFBF8,#FAF8F3);border:1px dashed #E2DCD0;border-radius:12px}
+  .empty-daily:before{content:"✓";display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;background:#F1ECE2;color:#9A8F7C;font-size:15px;font-weight:700}
+  .rail-head h2{display:flex;align-items:center;gap:8px}
+  .rail-head h2:before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--brand2),var(--brand))}
+  .rail-item{border-radius:8px;padding:9px 7px;margin:0 -7px;transition:background .15s ease}
+  .rail-item:hover{background:#FAF8F3}
+  .rail-item-name{font-weight:700}
+  .rail-scroll .card-h{background:linear-gradient(180deg,#fff 82%,rgba(255,255,255,.96))}
+  .rail-item-actions .btn.sm,.rail-all .btn{border-radius:8px}
+  .recent-card{border-radius:12px}
+  .recent-row:hover{background:#FBF9F4}
+  .meeting-item:hover{background:#FBF9F4}
+  .meeting-title{font-size:13.5px}
+  .d-filter{transition:background .15s ease,border-color .15s ease,color .15s ease}
+  .d-filter:hover{border-color:#D5CEC2}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="daily-head">
+    <div class="dh-row">
+      <div class="dh-title">每日管理 <span class="dh-date" id="date-label">—</span></div>
+      <span class="dh-proj" id="proj-name">—</span>
+      <div class="dh-nav">
+        <button class="btn sm" id="prev-day" title="前一天">‹</button>
+        <input type="date" id="date-input" class="input">
+        <button class="btn sm" id="today-btn">今天</button>
+        <button class="btn sm" id="next-day" title="后一天">›</button>
+      </div>
+      <div class="dh-actions">
+        <button class="btn sm" id="print-btn">打印</button>
+        <button class="btn sm" id="csv-btn">导出</button>
+        <button class="btn sm primary" id="report-btn">生成日报</button>
+      </div>
+    </div>
+    <div class="daily-summary" id="summary"></div>
+  </section>
+
+  <div class="daily-layout">
+    <div class="daily-main">
+      <div class="main-tabs no-print" id="main-tabs">
+        <button class="main-tab on" data-tab="actions" onclick="Daily.setTab('actions')">今日动作 <span class="n" id="tab-actions-count">0</span></button>
+        <button class="main-tab" data-tab="meetings" onclick="Daily.setTab('meetings')">会议 / 沟通 <span class="n" id="tab-meetings-count">0</span></button>
+        <button class="main-tab" data-tab="review" onclick="Daily.setTab('review')">日终复盘</button>
+      </div>
+
+      <div id="tab-actions">
+        <section class="card focus-card">
+          <div class="card-h focus-head">
+            <div class="fc-title"><span class="step">1</span><h2>今日重点</h2><span class="hint">随手写今天要完成的任务和想法，不用拆结构；需要变成动作时，把光标放到那一行点右侧按钮</span></div>
+            <span id="focus-state" class="small muted"></span>
+          </div>
+          <textarea id="focus-note" class="focus-note-input" rows="3" placeholder="例：&#10;锁定总图报建版，今天把建筑院意见回复掉&#10;推动地库和人防叠图，先约人防院&#10;……想到什么写什么" oninput="Daily.saveFocusNote(this.value)" onblur="Daily.saveFocusNote(this.value,true)"></textarea>
+          <div class="focus-note-actions">
+            <button type="button" class="btn sm" onclick="Daily.focusToAction()">把光标所在行带到添加动作 →</button>
+            <button type="button" class="btn sm" onclick="Daily.focusExtract()">提取为动作</button>
+            <span class="small muted">也可以直接复制粘贴到下面的动作内容</span>
+          </div>
+        </section>
+
+        <section class="card add-card no-print">
+          <div class="card-h"><div class="fc-title"><span class="step">2</span><h2>添加动作</h2><span class="hint">写清楚找谁、要什么结果；关联任务后可归入或新建推进事项</span></div></div>
+          <form id="add-form">
+            <div class="add-row1">
+              <input id="a-title" class="input d-add-title" placeholder="例：催建筑方案院反馈总图意见 / 协调地库院叠人防图" autocomplete="off">
+              <div class="add-btns"><button class="btn primary" type="submit">＋ 添加</button><button class="btn" type="button" onclick="Daily.openTplModal()">模板</button></div>
+            </div>
+            <div class="add-rel-row">
+              <div class="task-pick task-pick-main">
+                <span class="tp-label" id="a-task-label">未关联计划任务</span>
+                <button type="button" class="btn sm" onclick="Daily.pickForAdd()">选择任务</button>
+                <button type="button" class="btn sm" id="a-task-clear" onclick="Daily.clearAddTask()" hidden>清除</button>
+              </div>
+              <select id="a-work" class="input" title="归入这个任务下的哪件事项" disabled><option value="">先关联计划任务</option></select>
+              <select id="a-party" class="input" title="协同方"></select>
+            </div>
+            <button type="button" class="add-more-toggle" id="add-more-toggle" onclick="Daily.toggleAddMore()">更多：类别 · 优先级 · 专业 · 时间</button>
+            <div class="add-more" id="add-more" hidden>
+              <div class="add-more-grid">
+                <select id="a-cat" class="input" title="类别"></select>
+                <select id="a-pri" class="input" title="优先级"></select>
+                <select id="a-disc" class="input" title="专业"></select>
+                <input id="a-time" type="time" class="input" title="计划时间（可选）">
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="card items-card">
+          <div class="card-h">
+            <div class="fc-title"><span class="step">3</span><h2>今日动作 <span class="pill" id="item-count">0</span></h2><span class="hint">只写今天具体做什么；到期事项在右侧“待跟进事项”处理</span></div>
+            <div class="item-filters" id="filters"></div>
+          </div>
+          <div id="items"></div>
+        </section>
+      </div>
+
+      <div id="tab-meetings" hidden>
+        <section class="card meeting-card">
+          <div class="card-h"><h2>今日会议 / 沟通</h2><div class="meeting-h-actions"><button class="btn sm" onclick="Daily.openMeetingHistory()">会议历史</button><button class="btn sm" id="add-meeting">＋ 记录</button></div></div>
+          <div id="meeting-form-home">
+          <form id="meeting-form" class="meeting-form no-print" hidden>
+            <div class="mf-grid">
+              <input id="m-title" placeholder="会议 / 沟通主题" autocomplete="off">
+              <input id="m-time" type="time" title="时间">
+              <select id="m-type" title="会议类型"></select>
+            </div>
+            <div class="mf-grid">
+              <input id="m-attendees" placeholder="参与方 / 单位（甲方、各专业、各部门）" autocomplete="off">
+              <input id="m-host" placeholder="主持 / 召集人（可选）" autocomplete="off">
+              <input id="m-place" placeholder="地点 / 线上（可选）" autocomplete="off">
+            </div>
+            <label class="mf-label">会议结论 / 决策<textarea id="m-decisions" rows="2" placeholder="写定了什么口径、原则、范围或标准；不要写谁去做、什么时候做。例：净高按 2.6m 控制"></textarea></label>
+            <div class="mf-label">会后待办
+              <span class="mf-fu-note">一行一条；写清谁 + 做什么 + 什么时候。例：结构院本周出叠图｜本周。到期当天会出现在“今日动作”</span>
+              <div id="m-fu-list" class="mf-fu-list"></div>
+              <div><button type="button" class="btn sm mf-fu-add" id="m-fu-add" onclick="Daily.addMeetingFollowUp()">＋ 添加待办</button></div>
+            </div>
+            <div class="mf-files">
+              <div class="mf-files-head"><span>会议纪要 / 附件</span><button type="button" class="btn sm" id="m-add-files">＋ 添加文件/路径</button></div>
+              <div id="m-files"></div>
+            </div>
+            <div class="small muted" style="margin:2px 0 8px;line-height:1.6">保存后，会后待办会按各自日期自动进入“今日动作”，到期当天显示，不需要再手动安排。</div>
+            <div class="mf-actions"><button class="btn primary sm" type="submit" id="m-save">保存会议</button><button class="btn sm" type="button" onclick="Daily.cancelMeeting()">取消</button><span id="m-dirty" class="mf-dirty" hidden>未保存</span><span id="m-edit-note" class="small muted"></span></div>
+          </form>
+          </div>
+          <div id="meetings"></div>
+        </section>
+      </div>
+
+      <div id="tab-review" hidden>
+        <section class="card review-card">
+          <div class="card-h"><h2>日终复盘</h2><span class="hint">下班前 5 分钟；保存后可生成日报</span></div>
+          <div class="review-grid">
+            <label>今日完成 / 关键结果<textarea id="r-done" rows="3" placeholder="今天真正推动了什么？"></textarea></label>
+            <label>未完成 / 卡点<textarea id="r-undone" rows="3" placeholder="哪些没推动？卡在谁/哪份资料？"></textarea></label>
+            <label>明日重点<textarea id="r-tomorrow" rows="3" placeholder="明天一上班先做哪几件？"></textarea></label>
+            <label>需协调 / 支持<textarea id="r-help" rows="3" placeholder="需要领导、其他部门或设计院协调什么？"></textarea></label>
+          </div>
+          <div class="review-actions no-print">
+            <button class="btn" id="auto-review">按今日动作生成</button>
+            <button class="btn primary" id="save-review">保存复盘</button>
+            <span id="review-state" class="small muted"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="daily-side">
+      <div class="rail-head"><h2>今日关注</h2><p>今天要盯的跟进、到期和里程碑</p></div>
+      <div class="rail-scroll">
+      <section class="card" id="matters-card" hidden>
+        <div class="card-h"><h2>待跟进事项</h2><span class="hint"><span class="rail-kind">事项</span> <span id="matters-count"></span></span></div>
+        <div class="rail-desc">跟进日/承诺日已到期的事项；未到期的不放在这里。</div>
+        <div id="matters-list"></div>
+      </section>
+
+      <section class="card" id="suggest-sec">
+        <div class="card-h"><h2>计划提醒</h2><span class="hint"><span class="rail-kind">任务</span> <span id="suggest-count">0 条</span></span></div>
+        <div class="rail-desc">任务已逾期、今日到期/启动、3 天内到期和临近里程碑。</div>
+        <div id="suggestions"></div>
+        <button class="btn sm rail-all" id="add-all">全部加入今日</button>
+      </section>
+
+      <section class="card recent-card">
+        <details>
+          <summary>最近记录 <a class="more" href="reports.html" style="float:right">周报/月报 →</a></summary>
+          <div id="recent"></div>
+        </details>
+      </section>
+      </div>
+    </aside>
+  </div>
+  </div>
+
+  <footer class="footer"><div>数据来源：当前工作台项目 · 计划节点 + 每日管理动作</div><div>每日动作随项目 JSON 保存/备份</div></footer>
+</main>
+
+<!-- 任务选择器 -->
+<div class="modal-overlay" id="task-picker">
+  <div class="modal-card" style="max-width:760px">
+    <div class="modal-h"><h3>选择关联计划任务</h3><button class="btn sm" onclick="Daily.closePicker()">×</button></div>
+    <div class="modal-b">
+      <input id="tp-search" class="input" style="width:100%" placeholder="搜索序号 / 任务名 / 阶段 / 专业">
+      <div id="tp-list" class="tp-list"></div>
+      <div class="small muted" style="margin-top:6px">最多显示 80 条；输入关键词继续缩小范围。</div>
+    </div>
+    <div class="modal-f"><span class="small muted">关联后可在动作里直接打开任务详情</span><span style="flex:1"></span><button class="btn" onclick="Daily.clearPicker()">不关联任务</button><button class="btn" onclick="Daily.closePicker()">取消</button></div>
+  </div>
+</div>
+
+<!-- 常用管理动作模板 -->
+<div class="modal-overlay" id="tpl-modal">
+  <div class="modal-card" style="max-width:820px">
+    <div class="modal-h"><h3>常用管理动作</h3><button class="btn sm" onclick="Daily.closeTplModal()">×</button></div>
+    <div class="modal-b">
+      <div class="small muted" style="margin-bottom:8px">从原表“每日工作计划”的管理内容提炼；点一下填入上方动作框，再补具体对象和结果。</div>
+      <div id="tpl-list" class="tpl-list"></div>
+    </div>
+    <div class="modal-f"><span class="small muted">动作写清楚“找谁、要什么结果”</span><span style="flex:1"></span><button class="btn" onclick="Daily.closeTplModal()">关闭</button></div>
+  </div>
+</div>
+
+<!-- 日报 -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal-card" style="max-width:780px">
+    <div class="modal-h"><h3>今日日报</h3><button class="btn sm" onclick="Daily.closeReport()">×</button></div>
+    <div class="modal-b"><textarea id="report-text" class="report-text" rows="20"></textarea></div>
+    <div class="modal-f">
+      <span class="small muted" id="report-tip">可直接复制到微信/邮件；也可以下载 TXT。</span>
+      <span style="flex:1"></span>
+      <button class="btn" id="copy-report">复制</button>
+      <button class="btn" id="download-report">下载 TXT</button>
+      <button class="btn primary" onclick="Daily.closeReport()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM,esc,fmt,statusBadge,levelBadge,toast,openTask}=window.PMU;
+  PMU.renderHeader('daily.html');
+
+  const CATS=[
+    {id:'design',name:'设计协调',color:'#2F6F9F'},
+    {id:'drawing',name:'图纸/方案',color:'#7C3AED'},
+    {id:'permit',name:'报建/证照',color:'#B7791F'},
+    {id:'procure',name:'招采/合约',color:'#2F7D78'},
+    {id:'site',name:'现场/施工配合',color:'#B4424E'},
+    {id:'meeting',name:'会议/汇报',color:'#6B4FA0'},
+    {id:'cost',name:'成本/指标',color:'#0369A1'},
+    {id:'market',name:'营销/客关',color:'#BE185D'},
+    {id:'other',name:'其他',color:'#64748B'}
+  ];
+  const CAT=Object.fromEntries(CATS.map(x=>[x.id,x]));
+  const PARTIES=['建筑方案院','城市设计','地库院','人防院','园林','装修','施工图院','交通咨询','勘察','装配式','开发报建','公司内部','其他'];
+  const PRIOS=[{id:'high',name:'高'},{id:'normal',name:'中'},{id:'low',name:'低'}];
+  const MEETING_TYPES=['甲方会','专业协调会','公司层面会','内部会议','其他'];
+  const FLAG_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>';
+  const STAR_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z"/></svg>';
+  const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+  const STATUSES=[{id:'todo',name:'待办'},{id:'doing',name:'进行中'},{id:'done',name:'已完成'},{id:'carried',name:'已转明日'}];
+  const ST=Object.fromEntries(STATUSES.map(x=>[x.id,x.name]));
+  const QUICK=[
+    {t:'图纸/意见催办',cat:'drawing',prefix:'催图纸/意见反馈：'},
+    {t:'方案/指标协调',cat:'design',prefix:'协调方案/指标：'},
+    {t:'报建资料对接',cat:'permit',prefix:'报建资料对接：'},
+    {t:'现场/变更问题',cat:'site',prefix:'处理现场/变更问题：'},
+    {t:'会议决议跟踪',cat:'meeting',prefix:'跟踪会议决议：'},
+    {t:'成本/招采提资',cat:'cost',prefix:'成本/招采提资：'},
+    {t:'跨部门协调',cat:'design',prefix:'跨部门协调：'},
+    {t:'领导汇报',cat:'meeting',prefix:'准备汇报：'}
+  ];
+  // 从原表“每日工作计划”的管理内容提炼：按设计院/专业/内部条线拆出的常用动作
+  const ACTION_TPL=[
+    {group:'设计协调',cat:'design',items:[
+      '总图/竖向/围墙深化提资','户型/立面/会所/商业方案意见反馈','地库方案调整/叠图（风机房、采光井）','人防方案优化/复审/叠图','园林概念/报建图/大区方案','装修方案/交标/净高提资','交通咨询方案汇报/深化','勘察进场/详勘报告/补勘','装配式方案/面积计算/文本'
+    ]},
+    {group:'图纸/方案',cat:'drawing',items:['施工图初版/扩初交底','指标复核/日照/海绵城市','会签意见逐条闭环','施工图/深化图催办']},
+    {group:'报建/证照',cat:'permit',items:['规划局意见修改/总图报建','报建图/文本盖章','施工证/预售证/备案']},
+    {group:'会议/汇报',cat:'meeting',items:['部门沟通会','公司汇报会','专题评审/决策会','会议纪要/决议跟踪']},
+    {group:'内部协调',cat:'cost',items:['成本测算/限额/建造标准','运营指标/测算提资','营销/客关/交付标准']},
+    {group:'现场/招采',cat:'site',items:['现场问题/设计变更','样板/材料封样','招标图/技术条件/定标']}
+  ];
+
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const pad=n=>String(n).padStart(2,'0');
+  const localToday=()=>{const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+  const nowISO=()=>new Date().toISOString();
+  const shift=(d,n)=>{const dt=new Date(d+'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate()+n); return dt.toISOString().slice(0,10);};
+  const weekday=d=>['周日','周一','周二','周三','周四','周五','周六'][new Date(d+'T00:00:00Z').getUTCDay()];
+  const timeLabel=()=>{const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+  const uid=()=>window.Store.uid('D');
+
+  let date=localToday(), meetingEditId=null, meetingEditInline=false, meetingFormDirty=false, meetingTempFiles=[], meetingHistoryRows=[], meetingHistoryFavOnly=false, meetingHistoryRange='all', meetingHistoryFrom='', meetingHistoryTo='';
+  let data=window.Store.getDaily(date);
+  let filter='all';
+  let addTaskSel=null;
+  let mainTab='actions';
+  let showAllSuggestions=false;
+  let pickerCb=null, pickerCurrentId='', focusExtractLines=[];
+
+  function taskById(id){ return (window.PM.tasks||[]).find(t=>t.id===id); }
+  function taskLabel(t){ return t?`${t.seq?t.seq+' · ':''}${t.name}`:''; }
+  function catName(id){ return (CAT[id]||CAT.other).name; }
+  function catColor(id){ return (CAT[id]||CAT.other).color; }
+  function isDone(it){ return it.status==='done'; }
+  function rateOf(){
+    const t=data.items.length, d=data.items.filter(isDone).length;
+    return {total:t,done:d,rate:t?Math.round(d/t*100):0};
+  }
+
+  function optionList(arr,sel,blank){
+    return `${blank!==undefined?`<option value="">${esc(blank)}</option>`:''}${arr.map(x=>{
+      const id=typeof x==='string'?x:x.id, name=typeof x==='string'?x:x.name;
+      return `<option value="${esc(id)}" ${String(sel||'')===String(id)?'selected':''}>${esc(name)}</option>`;
+    }).join('')}`;
+  }
+  function fillStaticSelects(){
+    $('#a-cat').innerHTML=optionList(CATS,'design');
+    $('#a-pri').innerHTML=optionList(PRIOS,'normal');
+    $('#a-party').innerHTML=optionList(PARTIES,'','不指定协同方');
+    const discs=(window.PM.disciplines||[]).filter(x=>x!=='全专业');
+    $('#a-disc').innerHTML=`<option value="">不指定专业</option>`+optionList(discs,'');
+    $('#m-type').innerHTML=optionList(MEETING_TYPES,'专业协调会');
+    renderMeetingFilePicker();
+  }
+
+  function taskInference(t){
+    const s=[t.stageName,t.name,t.typeName].join(' ');
+    let cat='design';
+    if(/报建|证照|审批|规划许可|施工证|预售|备案|验收/.test(s)) cat='permit';
+    else if(/招采|招标|合约|采购|定标/.test(s)) cat='procure';
+    else if(/成本|指标|测算|限额|造价/.test(s)) cat='cost';
+    else if(/营销|销售|客关|客服|交付/.test(s)) cat='market';
+    else if(/图|方案|设计|深化|会签|审图|扩初/.test(s)) cat='drawing';
+    else if(/现场|施工|样板|巡查|变更|签证/.test(s)) cat='site';
+    else if(/会|汇报|沟通|评审|决策/.test(s)) cat='meeting';
+    return cat;
+  }
+  function partyForTask(t){
+    const stage=t.stageName||'';
+    const d=(t.disciplines||[])[0]||'';
+    if(/方案设计|投前与启动/.test(stage)) return '建筑方案院';
+    if(/报建/.test(stage)) return '开发报建';
+    if(d==='园林') return '园林';
+    if(d==='室内'||d==='精装') return '装修';
+    if(d==='勘察') return '勘察';
+    if(d==='市政'||d==='开发') return '开发报建';
+    if(d==='营销'||d==='客关'||d==='成本') return '公司内部';
+    if(['建筑','结构','水暖','电气','设备'].includes(d)) return '施工图院';
+    return '公司内部';
+  }
+  function priorityForTask(t){
+    if(['overdue','delayed'].includes(t.status)) return 'high';
+    if(t.level==='里程碑'||t.assess==='是'||t.end===date) return 'high';
+    if(t.optional) return 'low';
+    return 'normal';
+  }
+  function itemFromTask(t){
+    return {id:uid(),title:'跟进：'+t.name,category:taskInference(t),party:partyForTask(t),
+      discipline:(t.disciplines||[])[0]||'',taskId:t.id,priority:priorityForTask(t),
+      status:'todo',time:'',result:'',blocker:'',blocked:false,followUp:'',
+      createdAt:nowISO(),updatedAt:nowISO()};
+  }
+
+  /* ---------- 今日重点：一个随手记的文本框，不和动作绑定 ---------- */
+  function focusNoteText(){
+    if(typeof data.focusNote==='string') return data.focusNote;
+    if(typeof data.focus==='string') return data.focus;
+    if(Array.isArray(data.focusItems)) return data.focusItems.map(x=>String(x.text||'').trim()).filter(Boolean).join('\n');
+    return '';
+  }
+  function renderFocus(){
+    const ta=$('#focus-note'); if(!ta) return;
+    if(document.activeElement!==ta) ta.value=focusNoteText();
+    $('#focus-state').textContent='';
+  }
+  function saveFocusNote(value){
+    data.focusNote=String(value||'');
+    data.focus=data.focusNote;
+    data.focusItems=[];
+    window.Store.putDaily(date,data);
+    $('#focus-state').textContent='已保存 '+timeLabel();
+  }
+  function focusToAction(){
+    const ta=$('#focus-note'); if(!ta) return;
+    const val=ta.value;
+    let text=val.slice(ta.selectionStart,ta.selectionEnd).trim();
+    if(!text){
+      const pos=ta.selectionStart;
+      const start=val.lastIndexOf('\n',Math.max(0,pos-1))+1;
+      let end=val.indexOf('\n',pos); if(end<0) end=val.length;
+      text=val.slice(start,end).trim();
+    }
+    if(!text){ toast('先写一条重点，或把光标放到那一行'); return; }
+    text=text.replace(/^[\s\-·•*]+/,'').replace(/^\d+[.、)]\s*/,'').trim();
+    if(!text){ toast('这一行没有文字'); return; }
+    const input=$('#a-title');
+    input.value=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(' / ');
+    input.scrollIntoView({block:'center',behavior:'smooth'});
+    input.focus();
+    toast('已带到添加动作，可继续补充协同方/任务');
+  }
+  function focusExtract(){
+    const ta=$('#focus-note'); const val=ta?ta.value:'';
+    focusExtractLines=val.split(/\r?\n/).map(x=>x.trim().replace(/^[\s\-·•*]+/,'').replace(/^\d+[.、)]\s*/,'')).filter(Boolean);
+    if(!focusExtractLines.length){ toast('先写几条今日重点'); return; }
+    const body=`<div class="small muted">勾选要变成今日动作的行；原文保留，生成后可继续编辑。</div><div class="fx-list">${focusExtractLines.map((t,i)=>`<label class="fx-row"><input type="checkbox" class="fx-check" value="${i}" checked onchange="Daily.updateFocusExtractCount()"><span>${esc(t)}</span></label>`).join('')}</div>`;
+    window.PMU.openModal('从今日重点提取动作',body,'<button class="btn primary" id="fx-create" onclick="Daily.createFocusActions()">生成动作</button><button class="btn" onclick="PMU.closeModal()">取消</button>','620px');
+    updateFocusExtractCount();
+  }
+  function updateFocusExtractCount(){
+    const n=$$('.fx-check').filter(x=>x.checked).length;
+    const b=$('#fx-create'); if(b) b.textContent=n?`生成 ${n} 条动作`:'生成动作';
+  }
+  function createFocusActions(){
+    const selected=$$('.fx-check').filter(x=>x.checked).map(x=>focusExtractLines[+x.value]).filter(Boolean);
+    if(!selected.length){ toast('至少勾选一条'); return; }
+    const now=nowISO();
+    selected.forEach(title=>{
+      data.items.push({id:uid(),title,category:'other',party:'',discipline:'',taskId:'',workId:'',priority:'normal',status:'todo',time:'',result:'',blocker:'',blocked:false,followUp:'',createdAt:now,updatedAt:now});
+    });
+    window.Store.putDaily(date,data);
+    window.PMU.closeModal();
+    refreshAfterChange();
+    toast(`已生成 ${selected.length} 条今日动作，原文保留`);
+  }
+
+  function renderKpis(){
+    const total=data.items.length;
+    const done=data.items.filter(x=>x.status==='done').length;
+    const blocked=data.items.filter(x=>x.blocked&&x.status!=='done').length;
+    let pendingMatters=0;
+    try{ pendingMatters=pendingMattersFor(date).length; }catch(e){}
+    const cells=[
+      ['未完成',total-done,total?`共 ${total} 条`:'—'],
+      ['卡点',blocked,blocked?'需协调':'无'],
+      ['待跟进事项',pendingMatters,pendingMatters?'到期/逾期':'无']
+    ];
+    $('#summary').innerHTML=cells.map(([l,n,s])=>`<div class="ds"><span>${l}</span><b>${n}</b>${s?`<em>${s}</em>`:''}</div>`).join('');
+    renderTabCounts();
+  }
+  function renderTabCounts(){
+    const a=$('#tab-actions-count'), m=$('#tab-meetings-count');
+    if(a) a.textContent=data.items.length;
+    if(m) m.textContent=(data.meetings||[]).length;
+  }
+  function setTab(tab){
+    if(tab!==mainTab&&mainTab==='meetings'&&meetingEditInline){
+      if(meetingFormDirty&&!confirm('会议有未保存修改，切换页签会丢失。继续？')) return;
+      closeMeetingForm(true);
+    }
+    mainTab=tab;
+    $$('.main-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    ['actions','meetings','review'].forEach(k=>{const el=$('#tab-'+k); if(el) el.hidden=k!==tab;});
+  }
+  function toggleSuggestions(){ showAllSuggestions=!showAllSuggestions; renderSuggestions(); }
+  function printDay(){
+    const prev=mainTab;
+    ['actions','meetings','review'].forEach(k=>{const el=$('#tab-'+k); if(el) el.hidden=false;});
+    window.print();
+    setTimeout(()=>setTab(prev),200);
+  }
+
+  function renderFilters(){
+    const all=data.items.length;
+    const todo=data.items.filter(x=>(x.status||'todo')!=='done').length;
+    const ff=[['all','全部',all],['todo','待办',todo]];
+    $('#filters').innerHTML=ff.map(([k,n,c])=>`<button class="d-filter ${filter===k?'on':''}" onclick="Daily.filter('${k}')">${n} ${c}</button>`).join('');
+    $('#item-count').textContent=all;
+  }
+
+  function itemHtml(it){
+    const t=taskById(it.taskId);
+    const cat=CAT[it.category]||CAT.other;
+    const pri=it.priority||'normal';
+    const st=it.status||'todo';
+    const blocked=!!it.blocked&&st!=='done';
+    const taskLink=t?`<a href="javascript:;" onclick="PMU.openTask('${t.id}')">#${esc(t.seq||'')} ${esc(t.name)}</a>`:`${it.taskId?'<span title="关联任务已删除">任务已删除</span>':''}`;
+    const ops=[];
+    if(st==='carried') ops.push(`<button class="btn sm" onclick="Daily.setStatus('${it.id}','todo')">撤回</button>`);
+    if(st!=='done'&&st!=='carried') ops.push(`<button class="btn sm" onclick="Daily.carry('${it.id}')">转明日</button>`);
+    ops.push(`<button class="btn sm" onclick="Daily.toggleEdit('${it.id}')">编辑</button>`);
+    return `<div class="d-item ${st} ${blocked?'blocked':''} ${it.pinned?'pinned':''}" data-id="${it.id}" onclick="Daily.rowClick(event,'${it.id}')">
+      <button class="d-check ${st==='done'?'on':''}" title="${st==='done'?'标记为未完成':'标记完成'}" onclick="event.stopPropagation();Daily.toggleDone('${it.id}')">${st==='done'?'✓':''}</button>
+      <div class="d-body">
+        <div class="d-title-row"><span class="d-title">${esc(it.title)}</span><span class="d-status ${st}">${ST[st]||st}</span>${it.waiting?'<span class="d-status waiting">等反馈</span>':''}${pri==='high'?'<span class="d-pri high">高</span>':''}${blocked?'<span class="d-flag">卡点</span>':''}${it.carriedFromDate?`<span class="d-carry-tag" title="从 ${esc(it.carriedFromDate)} 自动带入">昨日遗留</span>`:''}</div>
+        <div class="d-meta">
+          <span class="d-cat" style="--c:${cat.color}">${esc(cat.name)}</span>
+          ${it.party?`<span>${esc(it.party)}</span>`:''}
+          ${it.time?`<span>计划 ${esc(it.time)}</span>`:''}
+          ${taskLink?`<span>${taskLink}</span>`:''}
+        </div>
+        ${it.result?`<div class="d-result">结果：${esc(it.result)}</div>`:''}
+        ${blocked&&it.blocker?`<div class="d-blocker">卡点：${esc(it.blocker)}</div>`:''}
+      </div>
+      <div class="d-ops">${ops.join('')}<button class="d-flag-btn ${it.pinned?'on':''}" title="${it.pinned?'取消插旗':'插旗置顶'}" aria-label="${it.pinned?'取消插旗':'插旗'}" onclick="event.stopPropagation();Daily.togglePin('${it.id}')">${FLAG_SVG}</button></div>
+      ${editHtml(it)}
+    </div>`;
+  }
+
+  function editHtml(it){
+    const t=taskById(it.taskId);
+    return `<div class="d-edit" id="edit-${it.id}" hidden>
+      <div class="e-head">
+        <div class="e-head-title"><b>编辑动作</b><span>先按需关联任务/事项，再写具体动作；完成后勾选左侧方框</span></div>
+        <div class="e-head-actions">
+          <button type="button" class="e-rel-btn task" onclick="Daily.pickForEdit('${it.id}')" title="关联计划任务">关联任务</button>
+          <button type="button" class="e-rel-btn work" onclick="Daily.pickEditWork('${it.id}')" ${t?'':'disabled'} title="选择或新建归属事项">归属事项</button>
+        </div>
+      </div>
+      <input type="hidden" class="e-task-id" value="${esc(it.taskId||'')}">
+      <input type="hidden" class="e-work-id" value="${esc(it.workId||'')}">
+      <input type="hidden" class="e-work-new" value="">
+      <div class="e-grid">
+        <label class="e-full">动作<textarea class="e-title" rows="2">${esc(it.title)}</textarea></label>
+        <label>状态<select class="e-status">${optionList(STATUSES,it.status||'todo')}</select></label>
+        <label>优先级<select class="e-pri">${optionList(PRIOS,it.priority||'normal')}</select></label>
+        <label>计划时间<input class="e-time" type="time" value="${esc(it.time||'')}"></label>
+        <label>类别<select class="e-cat">${optionList(CATS,it.category)}</select></label>
+        <label>协同方<select class="e-party">${optionList(PARTIES,it.party,'不指定')}</select></label>
+        <label class="e-full">结果 / 输出<textarea class="e-result" rows="2">${esc(it.result||'')}</textarea></label>
+        <label class="e-full">卡点 / 需要协调<textarea class="e-blocker" rows="2">${esc(it.blocker||'')}</textarea></label>
+        <label class="e-check"><input type="checkbox" class="e-blocked" ${it.blocked?'checked':''}> 标记为卡点</label>
+        <div class="e-actions e-full"><button class="btn primary" onclick="Daily.saveEdit('${it.id}')">保存修改</button><button class="btn" onclick="Daily.toggleEdit('${it.id}')">取消</button><button class="btn" onclick="Daily.openMatterFiles('${it.id}')">事项成果</button>${it.taskId?`<button class="btn" onclick="PMU.openTask('${it.taskId}','matters')">打开任务</button>`:''}<button class="btn e-del" onclick="Daily.remove('${it.id}')">删除动作</button></div>
+      </div>
+    </div>`;
+  }
+
+  function renderItems(){
+    renderFilters();
+    let arr=data.items.slice();
+    if(filter==='todo') arr=arr.filter(x=>(x.status||'todo')!=='done');
+    const order={doing:0,todo:1,done:2,carried:3};
+    const pr={high:0,normal:1,low:2};
+    arr.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(order[a.status||'todo']??9)-(order[b.status||'todo']??9)||(b.carriedFromDate?1:0)-(a.carriedFromDate?1:0)||(pr[a.priority||'normal']??9)-(pr[b.priority||'normal']??9)||String(a.time||'99:99').localeCompare(String(b.time||'99:99')));
+    const box=$('#items');
+    if(!arr.length){
+      let msg;
+      if(data.items.length) msg=filter==='todo'?'没有未完成动作。':'当前筛选没有动作。';
+      else msg='还没有动作。先写今日重点，再在上方添加动作，或从右侧“计划提醒”加入。';
+      box.innerHTML=`<div class="empty-daily">${msg}</div>`;
+      return;
+    }
+    box.innerHTML=`<div class="d-list">${arr.map(itemHtml).join('')}</div>`;
+  }
+
+  function meetingType(m){ return m.type||'其他'; }
+  function meetingFollowUps(m){
+    return (Array.isArray(m.followUps)?m.followUps:[]).map(fu=>typeof fu==='string'?{text:fu}:fu).filter(fu=>fu&&fu.text);
+  }
+  function meetingFiles(m){ return Array.isArray(m.files)?m.files:[]; }
+  function fuDate(fu,fallback){ return fu.date||fu.actionDate||fallback||date; }
+  function meetingActionDoneOn(m,fu,d){
+    return !!(fu.actionId&&(window.Store.getDaily(d).items||[]).some(x=>x.id===fu.actionId));
+  }
+  function openMeetingHistory(){
+    meetingHistoryRows=[];
+    meetingHistoryFavOnly=false; meetingHistoryRange='all'; meetingHistoryFrom=''; meetingHistoryTo='';
+    window.Store.listDaily().forEach(r=>{
+      const d=window.Store.getDaily(r.date);
+      (d.meetings||[]).forEach(m=>meetingHistoryRows.push({date:r.date,m}));
+    });
+    window.PMU.openModal('会议历史',
+      `<div class="mh-bar"><input id="mh-q" class="input" placeholder="搜主题、参会单位、结论或待办" oninput="Daily.filterMeetingHistory(this.value)"><button type="button" class="btn sm" id="mh-fav" onclick="Daily.toggleMeetingFavFilter()">只看收藏</button><span id="mh-count" class="small muted"></span></div>
+       <div class="mh-filters">
+         <button type="button" class="btn sm mh-range on" data-range="all" onclick="Daily.setMeetingRange('all')">全部</button>
+         <button type="button" class="btn sm mh-range" data-range="month" onclick="Daily.setMeetingRange('month')">本月</button>
+         <button type="button" class="btn sm mh-range" data-range="last" onclick="Daily.setMeetingRange('last')">上月</button>
+         <button type="button" class="btn sm mh-range" data-range="3m" onclick="Daily.setMeetingRange('3m')">近3个月</button>
+         <span class="mh-date-range"><input type="date" id="mh-from" value="" title="开始日期"><span>—</span><input type="date" id="mh-to" value="" title="结束日期"><button type="button" class="btn sm" onclick="Daily.applyMeetingRange()">筛选</button></span>
+         <button type="button" class="btn sm" onclick="Daily.clearMeetingRange()">清空</button>
+       </div>
+       <div id="mh-list"></div>`,
+      '<button class="btn" onclick="PMU.closeModal()">关闭</button>','760px');
+    renderMeetingHistory('');
+  }
+  function setMeetingRange(range){
+    meetingHistoryRange=range;
+    const pad=n=>String(n).padStart(2,'0');
+    const now=new Date(localToday()+'T00:00:00');
+    const y=now.getFullYear(), m=now.getMonth();
+    const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const today=localToday();
+    if(range==='month'){ meetingHistoryFrom=fmt(new Date(y,m,1)); meetingHistoryTo=today; }
+    else if(range==='last'){ meetingHistoryFrom=fmt(new Date(y,m-1,1)); meetingHistoryTo=fmt(new Date(y,m,0)); }
+    else if(range==='3m'){ meetingHistoryFrom=fmt(new Date(y,m-2,1)); meetingHistoryTo=today; }
+    else{ meetingHistoryFrom=''; meetingHistoryTo=''; }
+    const from=$('#mh-from'), to=$('#mh-to'); if(from) from.value=meetingHistoryFrom; if(to) to.value=meetingHistoryTo;
+    $$('.mh-range').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
+    renderMeetingHistory($('#mh-q')?$('#mh-q').value:'');
+  }
+  function applyMeetingRange(){
+    const from=$('#mh-from'), to=$('#mh-to');
+    meetingHistoryFrom=from?from.value:''; meetingHistoryTo=to?to.value:'';
+    if(meetingHistoryFrom&&meetingHistoryTo&&meetingHistoryFrom>meetingHistoryTo){ const t=meetingHistoryFrom; meetingHistoryFrom=meetingHistoryTo; meetingHistoryTo=t; if(from)from.value=meetingHistoryFrom; if(to)to.value=meetingHistoryTo; }
+    meetingHistoryRange='custom';
+    $$('.mh-range').forEach(b=>b.classList.remove('on'));
+    renderMeetingHistory($('#mh-q')?$('#mh-q').value:'');
+  }
+  function clearMeetingRange(){
+    meetingHistoryFrom=''; meetingHistoryTo=''; meetingHistoryRange='all';
+    const from=$('#mh-from'), to=$('#mh-to'); if(from)from.value=''; if(to)to.value='';
+    $$('.mh-range').forEach(b=>b.classList.toggle('on',b.dataset.range==='all'));
+    renderMeetingHistory($('#mh-q')?$('#mh-q').value:'');
+  }
+  function renderMeetingHistory(q){
+    const box=$('#mh-list'); if(!box) return;
+    const kw=String(q||'').trim().toLowerCase();
+    const sorted=meetingHistoryRows.slice().sort((a,b)=>(b.m.fav?1:0)-(a.m.fav?1:0)||String(b.date).localeCompare(String(a.date))||String(b.m.time||'99:99').localeCompare(String(a.m.time||'99:99')));
+    const rows=sorted.filter(({date:d,m})=>{
+      if(meetingHistoryFavOnly&&!m.fav) return false;
+      if(meetingHistoryFrom&&d<meetingHistoryFrom) return false;
+      if(meetingHistoryTo&&d>meetingHistoryTo) return false;
+      if(!kw) return true;
+      const hay=[m.title,m.attendees,m.host,m.place,m.decisions,m.notes,meetingType(m),...meetingFollowUps(m).map(f=>f.text)].join(' ').toLowerCase();
+      return hay.includes(kw);
+    });
+    const cnt=$('#mh-count'); if(cnt) cnt.textContent=`${rows.length} 场`;
+    if(!rows.length){ box.innerHTML='<div class="empty-daily">没有匹配的会议记录。</div>'; return; }
+    box.innerHTML=rows.map(({date:d,m})=>{
+      const fus=meetingFollowUps(m), files=meetingFiles(m);
+      return `<div class="mh-item">
+        <div class="mh-top"><span class="mh-date">${esc(d.slice(5))} ${weekday(d)}</span><span class="meeting-type">${esc(meetingType(m))}</span><span class="mh-time">${esc(m.time||'')}</span><span class="mh-title">${esc(m.title)}</span><button type="button" class="mh-fav ${m.fav?'on':''}" title="${m.fav?'取消收藏':'收藏会议'}" aria-label="${m.fav?'取消收藏':'收藏会议'}" onclick="Daily.toggleMeetingFav('${m.id}','${d}')">${STAR_SVG}</button></div>
+        <div class="mh-meta">${m.attendees?'参与：'+esc(m.attendees):''}${m.host?' · 主持：'+esc(m.host):''}${m.place?' · '+esc(m.place):''}</div>
+        ${(m.decisions||m.notes)?`<div class="mh-dec">${esc(m.decisions||m.notes)}</div>`:''}
+        <div class="mh-foot"><span>会后待办 ${fus.length}${files.length?` · 附件 ${files.length}`:''}</span><button type="button" class="btn sm" onclick="Daily.openMeetingDay('${d}')">打开当天</button></div>
+      </div>`;
+    }).join('');
+  }
+  function filterMeetingHistory(q){ renderMeetingHistory(q); }
+  function toggleMeetingFavFilter(){
+    meetingHistoryFavOnly=!meetingHistoryFavOnly;
+    const b=$('#mh-fav'); if(b) b.classList.toggle('on',meetingHistoryFavOnly);
+    renderMeetingHistory($('#mh-q')?$('#mh-q').value:'');
+  }
+  function toggleMeetingFav(id,d){
+    const day=d||date;
+    const daily=day===date?data:window.Store.getDaily(day);
+    const m=(daily.meetings||[]).find(x=>x.id===id); if(!m) return;
+    m.fav=!m.fav; m.updatedAt=nowISO();
+    window.Store.putDaily(day,daily);
+    if(day===date){ data=daily; renderMeetings(); }
+    if($('#mh-list')) renderMeetingHistory($('#mh-q')?$('#mh-q').value:'');
+    toast(m.fav?'已收藏会议':'已取消收藏');
+  }
+  function openMeetingDay(d){ window.PMU.closeModal(); load(d); setTab('meetings'); }
+  function msgDay(d){
+    if(!d) return '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d))) return String(d);
+    if(d===localToday()) return '今天';
+    if(d===shift(localToday(),1)) return '明天';
+    return `${Number(d.slice(5,7))}月${Number(d.slice(8,10))}日`;
+  }
+  function meetingMessageText(m){
+    const rawDec=String(m.decisions||m.notes||'').split(/\r?\n/).flatMap(x=>x.split(/[；;]+/)).map(x=>x.trim().replace(/[。；;\s]+$/,'')).filter(Boolean);
+    const fus=meetingFollowUps(m);
+    const norm=s=>String(s||'').replace(/[\s，。；;、,.:：!！?？（）()【】]/g,'');
+    const fusNorm=fus.map(fu=>norm(fu.text)).filter(Boolean);
+    const dec=rawDec.filter(d=>{
+      const nd=norm(d);
+      if(!nd) return false;
+      return !fusNorm.some(ft=>ft===nd||(ft.includes(nd)&&nd.length>=6)||(nd.includes(ft)&&ft.length>=6));
+    });
+    const title=String(m.title||'会议').replace(/\s+/g,' ').trim();
+    const lines=[`【${title}】`];
+    if(dec.length){
+      lines.push('会议结论');
+      dec.forEach((x,i)=>lines.push(`${i+1}. ${x}`));
+    }
+    if(fus.length){
+      lines.push('请各位落实');
+      fus.forEach((fu,i)=>{
+        const day=msgDay(fuDate(fu,date));
+        lines.push(`${i+1}. ${fu.text}${day?`（${day}）`:''}`);
+      });
+    }else{
+      lines.push('本次会议无新增待办。');
+    }
+    lines.push('请按时间节点反馈，谢谢。');
+    return lines.join('\n');
+  }
+  async function copyText(text){
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); return true; }
+    }catch(e){}
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    ta.remove(); return ok;
+  }
+  async function copyMeetingMessage(id){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    const text=meetingMessageText(m);
+    const ok=await copyText(text);
+    window.PMU.openModal('会议群消息',
+      `<div class="small muted" style="margin-bottom:6px">${ok?'已复制到剪贴板，可直接粘贴到项目群。':'已生成群消息，请手动复制。'}如需调整可在下面修改后再次复制。</div><textarea id="meeting-msg" class="msg-textarea">${esc(text)}</textarea>`,
+      '<button class="btn primary" onclick="Daily.copyMeetingMsg()">再次复制</button><button class="btn" onclick="PMU.closeModal()">关闭</button>','680px');
+    if(ok) toast('群消息已复制，可直接粘贴到项目群');
+  }
+  async function copyMeetingMsg(){
+    const ta=$('#meeting-msg'); if(!ta) return;
+    const ok=await copyText(ta.value);
+    toast(ok?'已复制到剪贴板':'复制失败，请手动选择文本');
+  }
+  function renderMeetings(){
+    const form=$('#meeting-form'), home=$('#meeting-form-home');
+    if(form&&meetingEditInline&&form.closest('#meetings')) home.appendChild(form);
+    const arr=(data.meetings||[]).slice().sort((a,b)=>String(a.time||'99:99').localeCompare(String(b.time||'99:99')));
+    if(!arr.length){ $('#meetings').innerHTML='<div class="empty-daily">今天还没有会议/沟通记录。</div>'; renderTabCounts(); if(meetingEditInline) closeMeetingForm(true); return; }
+    $('#meetings').innerHTML=arr.map(m=>{
+      const fus=meetingFollowUps(m), files=meetingFiles(m);
+      return `<div class="meeting-item ${meetingEditId===m.id?'editing':''}" data-meeting-id="${m.id}" onclick="Daily.meetingCardClick(event,'${m.id}')">
+        <div class="meeting-head"><span class="meeting-type">${esc(meetingType(m))}</span><span class="meeting-time">${esc(m.time||'—')}</span><span class="meeting-title">${esc(m.title)}</span>
+          <div class="meeting-tools">
+            <button type="button" class="mt-fav ${m.fav?'on':''}" title="${m.fav?'取消收藏':'收藏会议'}" aria-label="${m.fav?'取消收藏':'收藏会议'}" onclick="event.stopPropagation();Daily.toggleMeetingFav('${m.id}')">${STAR_SVG}</button>
+            <button type="button" class="mt-icon" title="编辑会议" aria-label="编辑会议" onclick="event.stopPropagation();Daily.editMeeting('${m.id}')">${window.PM_ICON_EDIT||'✎'}</button>
+            <button type="button" class="mt-icon danger" title="删除会议" aria-label="删除会议" onclick="event.stopPropagation();Daily.removeMeeting('${m.id}')">${TRASH_SVG}</button>
+          </div>
+        </div>
+        <div class="meeting-meta">${m.attendees?'参与：'+esc(m.attendees):''}${m.host?' · 主持：'+esc(m.host):''}${m.place?' · '+esc(m.place):''}</div>
+        ${(m.decisions||m.notes)?`<div class="meeting-block"><span class="k">结论 / 决策</span>${esc(m.decisions||m.notes)}</div>`:''}
+        ${fus.length?`<div class="meeting-block"><div class="mt-fu-head"><span class="k">会后待办 ${fus.length}</span></div>${fus.map(fu=>{const target=fuDate(fu,date);return `<span class="mt-fu"><span class="mt-fu-date">${target===localToday()?'今天':fmt(target).slice(5)}</span>${esc(fu.text)}</span>`;}).join('')}</div>`:''}
+        <div class="meeting-actions">
+          <button class="btn sm" onclick="Daily.openMeetingFiles('${m.id}')">会议纪要${files.length?' · '+files.length:''}</button>
+          <button class="btn sm primary" onclick="Daily.copyMeetingMessage('${m.id}')">复制群消息</button>
+        </div>
+        <div class="meeting-edit-slot"></div>
+      </div>`;
+    }).join('');
+    renderTabCounts();
+    if(meetingEditId&&meetingEditInline&&form){
+      const slot=document.querySelector(`.meeting-item[data-meeting-id="${meetingEditId}"] .meeting-edit-slot`);
+      if(slot){ slot.appendChild(form); form.hidden=false; }
+      else{ closeMeetingForm(true); }
+    }
+  }
+
+  function buildSuggestions(){
+    const out=[], seen=new Set();
+    const add=(t,reason,rank)=>{ if(seen.has(t.id)) return; seen.add(t.id); out.push({task:t,reason,rank}); };
+    (window.PM.tasks||[]).forEach(t=>{
+      if(!t||['done','na'].includes(t.status)||t.actual) return;
+      const end=t.end, start=t.start;
+      if(end&&end<date){ add(t,`已逾期 ${window.PMU.daysBetween(end,date)} 天`,0); return; }
+      if(end===date){ add(t,'今日到期',1); return; }
+      if(start===date){ add(t,'今日启动',2); return; }
+      if(end&&end>date&&window.PMU.daysBetween(date,end)<=3){ add(t,`${window.PMU.daysBetween(date,end)} 天后到期`,3); return; }
+      if(t.level==='里程碑'&&end&&end>=date&&window.PMU.daysBetween(date,end)<=7){ add(t,'里程碑临近',4); return; }
+    });
+    out.sort((a,b)=>a.rank-b.rank||String(a.task.end||'9999').localeCompare(String(b.task.end||'9999')));
+    return out.slice(0,15);
+  }
+  function isAdded(taskId){ return data.items.some(x=>x.taskId===taskId); }
+
+  function renderSuggestions(){
+    const all=buildSuggestions();
+    const arr=showAllSuggestions?all:all.slice(0,4);
+    $('#suggest-count').textContent=all.length+' 条';
+    if(!all.length){ $('#suggestions').innerHTML='<div class="rail-empty">未来 3 天没有到期/启动节点；可手动补充临时协调事项。</div>'; $('#add-all').disabled=true; return; }
+    const rows=arr.map(x=>{
+      const t=x.task, added=isAdded(t.id);
+      return `<div class="rail-item">
+        <div class="rail-item-top"><span class="rail-reason r${x.rank}">${esc(x.reason)}</span><span class="rail-item-date">计划 ${fmt(t.end).slice(5)}</span>${added?'<span class="rail-added">已加入</span>':''}</div>
+        <div class="rail-item-name" onclick="PMU.openTask('${t.id}')">${esc(t.seq?t.seq+' · ':'')}${esc(t.name)}</div>
+        <div class="rail-item-meta">${esc(t.stageName||'')}${t.owner?' · '+esc(t.owner):''}</div>
+        ${added?'':`<div class="rail-item-actions"><button class="btn sm" onclick="Daily.addSuggestion('${t.id}')">加入今日</button></div>`}
+      </div>`;
+    }).join('');
+    const more=all.length>4?`<button class="btn sm rail-all" onclick="Daily.toggleSuggestions()">${showAllSuggestions?'收起':'展开全部 '+all.length+' 条'}</button>`:'';
+    $('#suggestions').innerHTML=rows+more;
+    $('#add-all').disabled=all.every(x=>isAdded(x.task.id));
+  }
+
+  const WI_LABEL={open:'推进中',waiting:'等反馈',blocked:'受阻/需决策',closed:'已闭环'};
+  function wiLabel(s){ return WI_LABEL[s]||s||'推进中'; }
+  function dateDiff(a,b){ return Math.round((new Date(a+'T00:00:00Z')-new Date(b+'T00:00:00Z'))/86400000); }
+  function matterReasons(w){
+    const out=[];
+    if(w.nextFollowUp){
+      if(w.nextFollowUp===date) out.push({t:'今日跟进',c:'due'});
+      else if(w.nextFollowUp<date) out.push({t:`跟进超期 ${dateDiff(date,w.nextFollowUp)} 天`,c:'over'});
+    }
+    if(w.promiseDate){
+      if(w.promiseDate===date) out.push({t:'对方承诺今日',c:'due'});
+      else if(w.promiseDate<date) out.push({t:`承诺超期 ${dateDiff(date,w.promiseDate)} 天`,c:'over'});
+    }
+    return out;
+  }
+  function closeMatter(taskId,id){
+    if(!confirm('确认这件事项已完成并闭环？只关闭事项，不会自动完成阶段节点。')) return;
+    window.Store.closeWorkItem(id);
+    renderPendingMatters();
+    document.dispatchEvent(new CustomEvent('pm:task-updated',{detail:{id:taskId}}));
+    toast('事项已闭环');
+  }
+  /* ---------- 待跟进事项：只把跟进日/承诺日已到期的事项放进右栏 ---------- */
+  function matterDues(w){
+    return [w.nextFollowUp,w.promiseDate].filter(Boolean).sort();
+  }
+  function matterPriorityRank(w){ return ({high:0,normal:1,low:2}[w.priority||'normal']??1); }
+  function matterStatusRank(w){ return ({blocked:0,waiting:1,open:2,closed:9}[w.status]??2); }
+  function pendingMattersFor(day){
+    return window.Store.openWorkItems()
+      .map(w=>({w,due:matterDues(w)[0]||null}))
+      .filter(x=>x.due&&x.due<=day)
+      .sort((a,b)=>String(a.due).localeCompare(String(b.due))||matterPriorityRank(a.w)-matterPriorityRank(b.w)||matterStatusRank(a.w)-matterStatusRank(b.w)||String(a.w.title).localeCompare(String(b.w.title),'zh'));
+  }
+  function renderPendingMatters(){
+    const card=$('#matters-card'), box=$('#matters-list'); if(!card||!box) return;
+    const arr=pendingMattersFor(date);
+    card.hidden=!arr.length;
+    if(!arr.length){ box.innerHTML=''; return; }
+    $('#matters-count').textContent=arr.length+' 项';
+    const rows=arr.slice(0,4).map(({w,due})=>{
+      const t=w.taskId?taskById(w.taskId):null;
+      const late=matterReasons(w).some(r=>r.c==='over');
+      const days=late?dateDiff(date,due):0;
+      const dates=[w.nextFollowUp?`跟进 ${fmt(w.nextFollowUp).slice(5)}`:'',w.promiseDate?`承诺 ${fmt(w.promiseDate).slice(5)}`:''].filter(Boolean);
+      return `<div class="rail-item">
+        <div class="rail-item-top"><span class="due-tag ${late?'over':'today'}">${late?`逾期 ${days} 天`:'今日跟进'}</span><span class="wi-status ${w.status}">${wiLabel(w.status)}</span>${w.priority==='high'?'<span class="rail-reason">高</span>':''}</div>
+        <div class="rail-item-name" ${w.taskId?`onclick="PMU.openTask('${w.taskId}','matters')"`:''}>${esc(w.title)}</div>
+        <div class="rail-item-meta">${t?esc((t.seq?t.seq+' · ':'')+t.name):''}${w.party?' · '+esc(w.party):''}${w.scope?' · '+esc(w.scope):''}</div>
+        <div class="rail-item-dates">${dates.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+        <div class="rail-item-actions">${w.taskId?`<button class="btn sm primary" onclick="PMU.openQuickLog('${w.taskId}',{workId:'${w.id}'})">记录</button><button class="btn sm" onclick="PMU.editWorkItem('${w.taskId}','${w.id}')">改期</button><button class="btn sm ghost" onclick="Daily.closeMatter('${w.taskId}','${w.id}')">闭环</button>`:''}</div>
+      </div>`;
+    }).join('');
+    box.innerHTML=rows+(arr.length>4?`<div class="rail-note">还有 ${arr.length-4} 项，可在任务详情查看。</div>`:'');
+  }
+  function autoCarryYesterday(){
+    if(date!==localToday()) return 0;
+    const prev=shift(date,-1), pd=window.Store.getDaily(prev);
+    const seen=new Set([...(data.autoCarried||[]),...(data.items||[]).map(x=>x.carriedFrom).filter(Boolean)]);
+    const titles=new Set((data.items||[]).map(x=>x.title));
+    const todo=(pd.items||[]).filter(x=>['todo','doing'].includes(x.status)&&!seen.has(x.id)&&!titles.has(x.title));
+    if(!todo.length) return 0;
+    todo.forEach(it=>{
+      data.items.push({...it,id:uid(),status:'todo',doneAt:null,result:'',carriedFrom:it.id,carriedFromDate:prev,autoCarried:true,createdAt:nowISO(),updatedAt:nowISO()});
+    });
+    data.autoCarried=[...(data.autoCarried||[]),...todo.map(x=>x.id)];
+    window.Store.putDaily(date,data);
+    return todo.length;
+  }
+
+  function renderRecent(){
+    const rows=window.Store.listDaily().filter(x=>x.date<=localToday()&&(x.total||x.meetings));
+    if(!rows.some(x=>x.date===date)) rows.unshift({date,total:data.items.length,done:data.items.filter(x=>x.status==='done').length,meetings:(data.meetings||[]).length});
+    const seen=new Set(); const uniq=rows.filter(x=>{if(seen.has(x.date))return false;seen.add(x.date);return true;}).slice(0,9);
+    if(!uniq.length){ $('#recent').innerHTML='<div class="empty-daily">暂无历史记录。</div>'; return; }
+    $('#recent').innerHTML=uniq.map(x=>`<button class="recent-row" onclick="Daily.load('${x.date}')">
+      <span class="recent-date">${x.date.slice(5)} ${weekday(x.date)}</span>
+      <span>${x.done||0}/${x.total||0} 完成</span>
+      ${x.meetings?`<span>· ${x.meetings} 会</span>`:''}
+      <span class="recent-meta">${x.date===date?'当前':''}</span>
+    </button>`).join('');
+  }
+
+  function renderAll(){
+    $('#proj-name').textContent=(window.PM.project?.name||'—')+(window.PM.project?.isDemo?' · 示例模板':'');
+    $('#date-input').value=date;
+    $('#date-label').textContent=`${date} ${weekday(date)}${date===localToday()?' · 今天':''}`;
+    renderFocus();
+    $('#focus-state').textContent='';
+    $('#r-done').value=(data.review&&data.review.done)||'';
+    $('#r-undone').value=(data.review&&data.review.undone)||'';
+    $('#r-tomorrow').value=(data.review&&data.review.tomorrow)||'';
+    $('#r-help').value=(data.review&&data.review.help)||'';
+    $('#review-state').textContent='';
+    syncMeetingActions();
+    renderKpis(); renderItems(); renderMeetings(); renderSuggestions(); renderPendingMatters(); renderRecent();
+    setTab(mainTab);
+  }
+
+  function persist(){
+    window.Store.putDaily(date,data);
+    renderKpis(); renderRecent(); renderSuggestions(); renderPendingMatters();
+  }
+  function refreshAfterChange(){
+    persist(); renderFocus(); renderItems();
+  }
+
+  function load(d){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))) return;
+    if($$('.d-edit').some(x=>!x.hidden) && !confirm('有未保存的动作编辑，切换日期会丢失。继续？')){ $('#date-input').value=date; return; }
+    if(meetingEditInline&&meetingFormDirty&&!confirm('会议有未保存修改，切换日期会丢失。继续？')){ $('#date-input').value=date; return; }
+    if(meetingEditInline) closeMeetingForm(true);
+    date=d; data=window.Store.getDaily(date); filter='all'; addTaskSel=null; mainTab='actions'; showAllSuggestions=false;
+    $('#a-task-label').textContent='未关联计划任务'; $('#a-task-clear').hidden=true;
+    syncAddWork('');
+    toggleAddMore(false);
+    toggleMeetingForm(false);
+    const autoN=autoCarryYesterday();
+    renderAll();
+    if(autoN) toast(`已自动带入 ${autoN} 条昨日未完成动作`);
+  }
+
+  function toggleAddMore(force){
+    const box=$('#add-more'), btn=$('#add-more-toggle');
+    if(!box||!btn) return;
+    const show=force===undefined?box.hidden:!!force;
+    box.hidden=!show;
+    btn.textContent=show?'收起更多选项':'更多：类别 · 优先级 · 专业 · 时间';
+  }
+  function add(){
+    const title=$('#a-title').value.trim();
+    if(!title){ alert('请先写动作内容，例如“催建筑方案院反馈总图意见”。'); $('#a-title').focus(); return; }
+    const taskId=addTaskSel?addTaskSel.id:'';
+    const party=$('#a-party').value, discipline=$('#a-disc').value;
+    let workId='', workSel=$('#a-work').value||'';
+    if(taskId&&workSel==='__new'){
+      const w=window.Store.addWorkItem(taskId,{title,party,discipline,status:'open',targetDate:addTaskSel.end||null,source:'daily-add'});
+      workId=w.id; workSel=w.id;
+    }else if(taskId&&workSel){
+      workId=workSel;
+    }
+    const it={id:uid(),title,workId,category:$('#a-cat').value,party,discipline,
+      taskId,priority:$('#a-pri').value,status:'todo',time:$('#a-time').value||'',
+      result:'',blocker:'',blocked:false,followUp:'',createdAt:nowISO(),updatedAt:nowISO()};
+    data.items.push(it);
+    $('#a-title').value=''; $('#a-time').value=''; addTaskSel=null;
+    $('#a-task-label').textContent='未关联计划任务'; $('#a-task-clear').hidden=true;
+    syncAddWork('');
+    refreshAfterChange();
+    const wname=workTitle(taskId,workId);
+    toast(wname?`已添加 · 归入「${wname}」`:'已添加');
+    $('#a-title').focus();
+  }
+
+  function toggleDone(id){
+    const it=data.items.find(x=>x.id===id); if(!it) return;
+    if(it.status==='done'){ it.status='todo'; it.doneAt=null; }
+    else { it.status='done'; it.doneAt=nowISO(); it.blocked=false; }
+    it.updatedAt=nowISO(); refreshAfterChange();
+  }
+  function setStatus(id,st){
+    const it=data.items.find(x=>x.id===id); if(!it) return;
+    it.status=st; if(st!=='done') it.doneAt=null; it.updatedAt=nowISO(); refreshAfterChange();
+  }
+  function carry(id){
+    const it=data.items.find(x=>x.id===id); if(!it) return;
+    const nd=shift(date,1);
+    const next=window.Store.getDaily(nd);
+    if(!next.items.some(x=>x.carriedFrom===it.id)){
+      next.items.push({...it,id:uid(),status:'todo',doneAt:null,result:'',carriedFrom:it.id,carriedFromDate:date,createdAt:nowISO(),updatedAt:nowISO()});
+      window.Store.putDaily(nd,next);
+    }
+    it.status='carried'; it.updatedAt=nowISO();
+    refreshAfterChange(); toast('已转明日 '+nd.slice(5));
+  }
+  function togglePin(id){
+    const it=data.items.find(x=>x.id===id); if(!it) return;
+    it.pinned=!it.pinned; it.updatedAt=nowISO();
+    window.Store.putDaily(date,data);
+    renderFilters(); renderItems();
+    toast(it.pinned?'已插旗，自动排到最前':'已取消插旗');
+  }
+  function openMatterFiles(id){
+    const it=data.items.find(x=>x.id===id); if(!it){ return; }
+    const panel=$('#edit-'+id);
+    const tid=panel?panel.querySelector('.e-task-id').value:it.taskId;
+    if(!tid){ toast('先关联计划任务'); return; }
+    const wid=panel?panel.querySelector('.e-work-id').value:'';
+    if(!wid){ toast('先选择归属事项'); return; }
+    if(wid==='__new'){ toast('先保存动作，再管理事项成果'); return; }
+    PMU.workFiles(tid,wid);
+  }
+  function remove(id){
+    const it=data.items.find(x=>x.id===id); if(!it) return;
+    if(!confirm('删除动作“'+it.title+'”？')) return;
+    data.items=data.items.filter(x=>x.id!==id); refreshAfterChange(); toast('已删除');
+  }
+  function rowClick(e,id){
+    if(e.target.closest('button,a,input,select,textarea,label,.d-ops,.d-edit')) return;
+    toggleEdit(id);
+  }
+  function toggleEdit(id){
+    const panel=$('#edit-'+id); if(!panel) return;
+    const open=panel.hidden;
+    $$('.d-edit').forEach(x=>{ if(x!==panel) x.hidden=true; });
+    panel.hidden=!open;
+    if(open) setTimeout(()=>panel.scrollIntoView({block:'nearest',behavior:'smooth'}),0);
+  }
+  function saveEdit(id){
+    const it=data.items.find(x=>x.id===id), p=$('#edit-'+id); if(!it||!p) return;
+    const q=s=>p.querySelector(s);
+    const title=q('.e-title').value.trim(); if(!title){alert('动作标题不能为空');return;}
+    it.title=title; it.category=q('.e-cat').value; it.party=q('.e-party').value;
+    it.priority=q('.e-pri').value; it.status=q('.e-status').value; it.time=q('.e-time').value||'';
+    it.result=q('.e-result').value.trim(); it.blocker=q('.e-blocker').value.trim();
+    it.blocked=q('.e-blocked').checked; it.taskId=q('.e-task-id').value||'';
+    let workSel=it.taskId?(q('.e-work-id').value||''):'';
+    if(workSel==='__new'){
+      const newTitle=(q('.e-work-new').value||'').trim()||it.title;
+      const t2=taskById(it.taskId);
+      const w=window.Store.addWorkItem(it.taskId,{title:newTitle,party:it.party,discipline:it.discipline,status:'open',targetDate:t2?t2.end:null,source:'daily-edit'});
+      it.workId=w.id;
+    }else{
+      it.workId=workSel;
+    }
+    it.updatedAt=nowISO();
+    if(it.status==='done'){ if(!it.doneAt) it.doneAt=nowISO(); } else it.doneAt=null;
+    refreshAfterChange(); toast('已保存');
+  }
+
+  function openPicker(cb,currentId){
+    pickerCb=cb; pickerCurrentId=currentId||''; $('#tp-search').value=''; renderPickerList(); $('#task-picker').classList.add('open');
+    setTimeout(()=>$('#tp-search').focus(),50);
+  }
+  function closePicker(){ $('#task-picker').classList.remove('open'); pickerCb=null; pickerCurrentId=''; }
+  function clearPicker(){ const cb=pickerCb; closePicker(); if(cb) cb(null); }
+  function pickerRow(t,current){
+    return `<button class="tp-row ${current?'current':''}" onclick="Daily.pickTask('${t.id}')">
+      <span class="tp-seq">${esc(t.seq||'—')}</span>
+      <span class="tp-name">${esc(t.name)}</span>
+      <span class="tp-meta">${esc(t.stageName||'')}${t.end?' · '+esc(t.end):''} ${current?'<span class="tp-current">当前</span>':''}${statusBadge(t)}</span>
+    </button>`;
+  }
+  function renderPickerList(){
+    const q=$('#tp-search').value.trim().toLowerCase();
+    const current=pickerCurrentId?taskById(pickerCurrentId):null;
+    const arr=(window.PM.tasks||[]).filter(t=>{
+      if(current&&t.id===current.id) return false;
+      const hay=[t.seq,t.name,t.stageName,t.chapterName,(t.disciplines||[]).join(' '),t.owner].join(' ').toLowerCase();
+      return !q||hay.includes(q);
+    }).slice(0,80);
+    let html=current?`<div class="tp-current-label">当前关联</div>${pickerRow(current,true)}<div class="tp-divider"></div>`:`<div class="tp-current-label none">当前未关联任务</div>`;
+    html+=arr.length?arr.map(t=>pickerRow(t,false)).join(''):`<div class="empty-daily">${current?(q?'没有其他匹配任务。':'没有其他任务。'):'没有匹配的任务。'}</div>`;
+    $('#tp-list').innerHTML=html;
+  }
+  function pickTask(id){
+    const t=taskById(id); if(!t) return;
+    const cb=pickerCb; closePicker(); if(cb) cb(t);
+  }
+  function workItemsFor(taskId){
+    try{ return taskId?(window.Store.workItems(taskId)||[]):[]; }catch(e){ return []; }
+  }
+  function workTitle(taskId,workId){
+    if(!workId) return '';
+    const w=workItemsFor(taskId).find(x=>x.id===workId);
+    return w?w.title:'';
+  }
+  function workOptionsHtml(taskId,selected,includeNew){
+    if(!taskId) return `<option value="">先关联计划任务</option>`;
+    const arr=workItemsFor(taskId).filter(w=>w.status!=='closed');
+    let html=`<option value="">不归入事项</option>`+arr.map(w=>`<option value="${w.id}" ${w.id===selected?'selected':''}>${esc(w.title)}${w.status==='waiting'?' · 等反馈':w.status==='blocked'?' · 受阻':''}</option>`).join('');
+    if(!arr.length) html=`<option value="">该任务还没有事项</option>`;
+    if(includeNew) html+=`<option value="__new" ${selected==='__new'?'selected':''}>＋新建事项（用动作标题）</option>`;
+    return html;
+  }
+  function syncAddWork(selected){
+    const sel=$('#a-work'); if(!sel) return;
+    const tid=addTaskSel?addTaskSel.id:'';
+    sel.innerHTML=workOptionsHtml(tid,selected,true);
+    sel.disabled=!tid;
+    if(selected&&[...sel.options].some(o=>o.value===selected)) sel.value=selected;
+  }
+  function pickForAdd(){
+    openPicker(t=>{
+      if(!t){ clearAddTask(); return; }
+      addTaskSel=t; $('#a-task-label').textContent=taskLabel(t); $('#a-task-clear').hidden=false; syncAddWork('');
+    },addTaskSel?addTaskSel.id:'');
+  }
+  function clearAddTask(){ addTaskSel=null; $('#a-task-label').textContent='未关联计划任务'; $('#a-task-clear').hidden=true; syncAddWork(''); }
+  function updateEditRel(id){
+    const p=$('#edit-'+id); if(!p) return;
+    const t=taskById(p.querySelector('.e-task-id').value||'');
+    const wb=p.querySelector('.e-rel-btn.work');
+    if(wb) wb.disabled=!t;
+  }
+  function applyEditTask(id,t){
+    const p=$('#edit-'+id); if(!p) return;
+    p.querySelector('.e-task-id').value=t?t.id:'';
+    p.querySelector('.e-work-id').value='';
+    p.querySelector('.e-work-new').value='';
+    updateEditRel(id);
+  }
+  function pickForEdit(id){
+    const p=$('#edit-'+id);
+    openPicker(t=>applyEditTask(id,t),p?p.querySelector('.e-task-id').value:'');
+  }
+  function setEditWork(id,wid,title,newTitle){
+    const p=$('#edit-'+id); if(!p) return;
+    p.querySelector('.e-work-id').value=wid||'';
+    p.querySelector('.e-work-new').value=newTitle||'';
+    updateEditRel(id);
+    if(window.PMU&&PMU.closeModal) PMU.closeModal();
+  }
+  function pickEditWork(id){
+    const p=$('#edit-'+id); if(!p) return;
+    const tid=p.querySelector('.e-task-id').value||'';
+    if(!tid){ toast('先关联计划任务'); return; }
+    const t=taskById(tid);
+    const cur=p.querySelector('.e-work-id').value||'';
+    const actionTitle=(p.querySelector('.e-title').value||'').trim();
+    const arr=workItemsFor(tid).filter(w=>w.status!=='closed');
+    const current=cur?arr.find(w=>w.id===cur):null;
+    const others=arr.filter(w=>w.id!==cur);
+    const row=(w,isCur)=>`<button type="button" class="wp-row ${isCur?'on':''}" onclick="Daily.setEditWork('${id}','${w.id}','','')"><span class="wp-name">${esc(w.title)}${isCur?'<span class="wp-current">当前</span>':''}</span><span class="wp-meta">${esc(wiLabel(w.status))}</span></button>`;
+    const body=`<div class="small muted" style="margin-bottom:8px">${esc(t?taskLabel(t):'')}</div>
+      <div class="wp-current-label ${current?'':'none'}">${current?'当前归属':'当前未归属'}</div>
+      <div class="wp-list">
+        ${current?row(current,true):''}
+        <button type="button" class="wp-row ${!cur?'on':''}" onclick="Daily.setEditWork('${id}','','','')"><span class="wp-name">不归入事项</span><span class="wp-meta">只记动作</span></button>
+        ${others.map(w=>row(w,false)).join('')}
+      </div>
+      <div class="wp-new"><input id="wp-new-title" class="input" value="${esc(actionTitle)}" placeholder="新事项名称"><button type="button" class="btn primary sm" onclick="Daily.createEditWork('${id}')">＋ 新建并归入</button></div>`;
+    window.PMU.openModal('选择归属事项',body,'<button class="btn" onclick="PMU.closeModal()">取消</button>','620px');
+  }
+  function createEditWork(id){
+    const input=$('#wp-new-title'); if(!input) return;
+    const title=input.value.trim();
+    if(!title){ toast('请填写新事项名称'); input.focus(); return; }
+    setEditWork(id,'__new','',title);
+  }
+
+  function addSuggestion(id){
+    const t=taskById(id); if(!t) return;
+    if(isAdded(id)){ toast('已在今日动作中'); return; }
+    data.items.push(itemFromTask(t)); refreshAfterChange(); toast('已加入今日动作');
+  }
+  function addAllSuggestions(){
+    const arr=buildSuggestions().filter(x=>!isAdded(x.task.id));
+    if(!arr.length){ toast('计划提醒都已加入'); return; }
+    arr.forEach(x=>data.items.push(itemFromTask(x.task)));
+    refreshAfterChange(); toast('已加入 '+arr.length+' 条');
+  }
+
+  function meetingFileName(p){
+    return String(p||'').replace(/[\\/]+$/,'').split(/[\\/]/).pop()||'附件';
+  }
+  function meetingFuRowHtml(fu){
+    return `<div class="mf-fu-row"><input class="mf-fu-text" placeholder="例：催结构院出叠图" value="${esc(fu.text||'')}" onkeydown="if(event.key==='Enter'){event.preventDefault();Daily.addMeetingFollowUpAfter(this);}" onpaste="Daily.pasteMeetingFollowUps(event,this)"><input class="mf-fu-date" type="date" value="${esc(fu.date||date)}"><button type="button" class="mf-fu-del" title="删除这条待办" onclick="this.closest('.mf-fu-row').remove()">×</button></div>`;
+  }
+  function renderMeetingFollowUps(list){
+    const box=$('#m-fu-list'); if(!box) return;
+    const arr=Array.isArray(list)&&list.length?list:[{text:'',date}];
+    box.innerHTML=arr.map(meetingFuRowHtml).join('');
+  }
+  function addMeetingFollowUp(){
+    const box=$('#m-fu-list'); if(!box) return;
+    const rows=box.querySelectorAll('.mf-fu-row');
+    const last=rows[rows.length-1];
+    const d=last?last.querySelector('.mf-fu-date').value||date:date;
+    box.insertAdjacentHTML('beforeend',meetingFuRowHtml({text:'',date:d}));
+    const next=box.querySelectorAll('.mf-fu-row');
+    next[next.length-1].querySelector('.mf-fu-text').focus();
+  }
+  function addMeetingFollowUpAfter(el){
+    const row=el.closest('.mf-fu-row'); if(!row) return;
+    const d=row.querySelector('.mf-fu-date').value||date;
+    row.insertAdjacentHTML('afterend',meetingFuRowHtml({text:'',date:d}));
+    row.nextElementSibling.querySelector('.mf-fu-text').focus();
+  }
+  function pasteMeetingFollowUps(e,el){
+    const text=(e.clipboardData||window.clipboardData).getData('text');
+    if(!/\n/.test(text)) return;
+    e.preventDefault();
+    const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length) return;
+    const row=el.closest('.mf-fu-row'); if(!row) return;
+    row.querySelector('.mf-fu-text').value=lines[0];
+    const d=row.querySelector('.mf-fu-date').value||date;
+    row.insertAdjacentHTML('afterend',lines.slice(1).map(t=>meetingFuRowHtml({text:t,date:d})).join(''));
+  }
+  function readMeetingFollowUps(){
+    const box=$('#m-fu-list'); if(!box) return [];
+    return [...box.querySelectorAll('.mf-fu-row')].map(row=>({
+      text:row.querySelector('.mf-fu-text').value.trim(),
+      date:row.querySelector('.mf-fu-date').value||date
+    })).filter(x=>x.text);
+  }
+  function resetMeetingForm(){
+    meetingEditId=null; meetingTempFiles=[];
+    ['m-title','m-time','m-attendees','m-host','m-place','m-decisions'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+    const ty=document.getElementById('m-type'); if(ty) ty.value='专业协调会';
+    const save=document.getElementById('m-save'); if(save) save.textContent='保存会议';
+    const note=document.getElementById('m-edit-note'); if(note) note.textContent='';
+    renderMeetingFollowUps([]);
+    renderMeetingFilePicker();
+    setMeetingDirty(false);
+  }
+  function setMeetingDirty(v){
+    meetingFormDirty=!!v;
+    const badge=$('#m-dirty'); if(badge) badge.hidden=!meetingFormDirty;
+    const save=$('#m-save'); if(save) save.classList.toggle('dirty',meetingFormDirty);
+    const note=$('#m-edit-note');
+    if(note) note.textContent=meetingFormDirty?'保存或取消后再收起':(meetingEditId?'正在编辑这条会议记录':'');
+  }
+  function markMeetingDirty(){ if(meetingEditInline) setMeetingDirty(true); }
+  function flashMeetingDirty(){
+    const save=$('#m-save'); if(!save) return;
+    save.classList.remove('needs-save'); void save.offsetWidth; save.classList.add('needs-save');
+    setTimeout(()=>save.classList.remove('needs-save'),900);
+    toast('有未保存修改，请先保存或取消');
+    save.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  function closeMeetingForm(silent){
+    const f=$('#meeting-form'), home=$('#meeting-form-home');
+    if(f&&home) home.appendChild(f);
+    if(f) f.hidden=true;
+    meetingEditInline=false;
+    meetingTempFiles=[];
+    resetMeetingForm();
+    $('#add-meeting').textContent='＋ 记录';
+    if(!silent) renderMeetings();
+  }
+  function meetingDraftHasContent(){
+    return ['m-title','m-attendees','m-decisions'].some(id=>{const el=document.getElementById(id); return el&&el.value.trim();})||readMeetingFollowUps().length>0;
+  }
+  function toggleMeetingForm(force){
+    const f=$('#meeting-form');
+    const show=force===undefined?f.hidden:force;
+    if(show&&f.hidden&&!meetingEditId){ meetingEditInline=false; resetMeetingForm(); }
+    f.hidden=!show;
+    $('#add-meeting').textContent=show?'收起':'＋ 记录';
+    if(show) setTimeout(()=>$('#m-title').focus(),50);
+  }
+  function toggleNewMeeting(){
+    if(meetingEditInline){
+      if(meetingFormDirty){ flashMeetingDirty(); return; }
+      closeMeetingForm(true);
+    }
+    toggleMeetingForm();
+  }
+  function cancelMeeting(){
+    if(meetingEditInline){ closeMeetingForm(false); return; }
+    meetingTempFiles=[];
+    toggleMeetingForm(false); resetMeetingForm();
+  }
+  function editMeeting(id){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    if(meetingEditInline){
+      if(meetingEditId===id){
+        if(meetingFormDirty){ flashMeetingDirty(); return; }
+        $('#m-title').focus(); return;
+      }
+      if(meetingFormDirty){ flashMeetingDirty(); return; }
+      closeMeetingForm(true);
+    }else if(!$('#meeting-form').hidden){
+      if(meetingDraftHasContent()&&!confirm('正在新建会议，切换到编辑会丢失当前内容。继续？')) return;
+      toggleMeetingForm(false);
+    }
+    meetingEditId=id; meetingEditInline=true; meetingTempFiles=[];
+    $('#m-title').value=m.title||'';
+    $('#m-time').value=m.time||'';
+    $('#m-type').value=meetingType(m);
+    $('#m-attendees').value=m.attendees||'';
+    $('#m-host').value=m.host||'';
+    $('#m-place').value=m.place||'';
+    $('#m-decisions').value=m.decisions||m.notes||'';
+    renderMeetingFollowUps(meetingFollowUps(m).map(fu=>({text:fu.text,date:fuDate(fu,date)})));
+    $('#m-save').textContent='保存修改';
+    renderMeetingFilePicker();
+    setMeetingDirty(false);
+    renderMeetings();
+    const f=$('#meeting-form'); if(f) f.hidden=false;
+    $('#add-meeting').textContent='＋ 记录';
+    setTimeout(()=>{ const t=$('#m-title'); if(t) t.focus(); },80);
+  }
+  function meetingCardClick(e,id){
+    if(e.target.closest('button,a,input,textarea,select,label,.meeting-form,.meeting-files,.meeting-tools,.meeting-edit-slot,.mfile-add')) return;
+    if(window.getSelection&&String(window.getSelection()).trim()) return;
+    if(meetingEditInline){
+      if(meetingEditId===id){
+        if(meetingFormDirty){ flashMeetingDirty(); return; }
+        closeMeetingForm(false);
+      }else{
+        if(meetingFormDirty){ flashMeetingDirty(); return; }
+        closeMeetingForm(true);
+        editMeeting(id);
+      }
+    }else{
+      editMeeting(id);
+    }
+  }
+  function renderMeetingFilePicker(){
+    const box=$('#m-files'); if(!box) return;
+    const m=meetingEditId?(data.meetings||[]).find(x=>x.id===meetingEditId):null;
+    const existing=m?meetingFiles(m).length:0;
+    const prefix=existing?`<div class="small muted" style="margin-bottom:4px">已有 ${existing} 个文件，保存后保留；这里只添加新文件</div>`:'';
+    box.innerHTML=prefix+(meetingTempFiles.length?meetingTempFiles.map((f,i)=>`<span class="mf-file">${esc(f.name)}<button type="button" title="移除" onclick="Daily.removeMeetingTempFile(${i})">×</button></span>`).join(''):'<span class="small muted">未添加会议纪要/附件</span>');
+  }
+  function removeMeetingTempFile(i){
+    meetingTempFiles.splice(i,1); renderMeetingFilePicker();
+    if(meetingEditInline) setMeetingDirty(true);
+  }
+  function addMeetingFiles(){
+    if(!window.PMU||!window.PMU.fileDialog){ toast('文件模块未加载'); return; }
+    window.PMU.fileDialog({
+      title:'添加会议纪要 / 附件',
+      sub:'会议纪要、签到表、照片、签字页等；可上传小文件，也可引用共享盘路径',
+      multiple:true,
+      saveText:'加入会议',
+      onSave: async ({files,paths})=>{
+        for(const f of files) meetingTempFiles.push({kind:'upload',file:f,name:f.name});
+        for(const p of paths){
+          let info={isFolder:false};
+          try{ info=await window.PMU.inspectPath(p); }catch(e){}
+          meetingTempFiles.push({kind:'path',path:p,isFolder:!!info.isFolder,name:meetingFileName(p)});
+        }
+        renderMeetingFilePicker();
+        if(meetingEditInline) setMeetingDirty(true);
+        if(window.PMU.closeFileDialog) window.PMU.closeFileDialog();
+      }
+    });
+  }
+  function moveMeetingAction(fu,from,to){
+    if(!fu.actionId||!to||from===to) return;
+    const fromD=from===date?data:window.Store.getDaily(from);
+    const idx=(fromD.items||[]).findIndex(x=>x.id===fu.actionId);
+    if(idx<0) return;
+    const [it]=fromD.items.splice(idx,1);
+    it.scheduledFor=to; it.updatedAt=nowISO();
+    const toD=to===date?data:window.Store.getDaily(to);
+    toD.items=toD.items||[]; toD.items.push(it);
+    if(from!==date) window.Store.putDaily(from,fromD);
+    if(to!==date) window.Store.putDaily(to,toD);
+    fu.actionDate=to;
+  }
+  async function saveMeeting(){
+    const title=$('#m-title').value.trim();
+    if(!title){ alert('请填写会议/沟通主题'); $('#m-title').focus(); return; }
+    const old=meetingEditId?(data.meetings||[]).find(x=>x.id===meetingEditId):null;
+    const inputs=readMeetingFollowUps();
+    const oldFus=old?meetingFollowUps(old):[];
+    const used=new Set();
+    const matched=inputs.map(inp=>{
+      const idx=oldFus.findIndex((fu,j)=>!used.has(j)&&fu.text===inp.text);
+      if(idx>=0) used.add(idx);
+      return {text:inp.text,date:inp.date,idx};
+    });
+    // 文字小改时保住原来的 actionId，避免重新生成一条重复待办
+    matched.forEach((m,i)=>{
+      if(m.idx>=0) return;
+      if(oldFus[i]&&!used.has(i)){ m.idx=i; used.add(i); }
+    });
+    const followUps=matched.map(m=>({
+      text:m.text, date:m.date,
+      actionId:m.idx>=0&&oldFus[m.idx].actionId?oldFus[m.idx].actionId:null,
+      actionDate:m.idx>=0&&oldFus[m.idx].actionId?(oldFus[m.idx].actionDate||date):null
+    }));
+    if(old){
+      // 改了待办日期，把已生成的动作一起挪到目标日期
+      followUps.forEach(fu=>{ if(fu.actionId) moveMeetingAction(fu,fu.actionDate||date,fu.date); });
+      const oldText=new Map(oldFus.filter(f=>f.actionId).map(f=>[f.actionId,f.text]));
+      followUps.forEach(fu=>{
+        if(!fu.actionId) return;
+        const was=oldText.get(fu.actionId);
+        if(was==null||was===fu.text) return;
+        const target=fu.actionDate||fu.date||date;
+        const d=target===date?data:window.Store.getDaily(target);
+        const it=(d.items||[]).find(x=>x.id===fu.actionId);
+        if(it&&it.title===was){ it.title=fu.text; it.updatedAt=nowISO(); }
+        if(target!==date) window.Store.putDaily(target,d);
+      });
+    }
+    const files=old?meetingFiles(old).slice():[];
+    const projectId=window.Store.currentId();
+    try{
+      for(const t of meetingTempFiles){
+        if(t.kind==='upload'){
+          const meta=await window.Attachments.add(t.file,'',projectId);
+          files.push({id:uid(),name:t.name,kind:'upload',attId:meta.id,size:meta.size,createdAt:nowISO()});
+        }else{
+          files.push({id:uid(),name:t.name,kind:'path',path:t.path,isFolder:!!t.isFolder,createdAt:nowISO()});
+        }
+      }
+    }catch(e){ alert('会议附件保存失败：'+e.message); return; }
+    const rec={
+      id:old?old.id:uid(), title, time:$('#m-time').value||'', type:$('#m-type').value||'其他',
+      attendees:$('#m-attendees').value.trim(), host:$('#m-host').value.trim(), place:$('#m-place').value.trim(),
+      decisions:$('#m-decisions').value.trim(), followUps, files,
+      createdAt:old?old.createdAt:nowISO(), updatedAt:nowISO()
+    };
+    data.meetings=data.meetings||[];
+    if(old){ const i=data.meetings.findIndex(x=>x.id===old.id); data.meetings[i]=rec; }
+    else data.meetings.push(rec);
+    closeMeetingForm(true);
+    window.Store.putDaily(date,data);
+    generateMeetingActions(rec.id,true,true);
+    renderMeetings(); renderItems(); renderFilters(); renderRecent();
+    toast('会议记录已保存，会后待办已按日期自动安排');
+  }
+  // 会后待办保存后自动按日期生成今日动作；noRender 用于页面加载时静默补齐历史会议。
+  function generateMeetingActions(id,silent,noRender){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return 0;
+    m.followUps=meetingFollowUps(m);
+    let n=0; const now=nowISO();
+    meetingFollowUps(m).forEach(fu=>{
+      const target=fuDate(fu,date);
+      if(!fu.text||meetingActionDoneOn(m,fu,target)) return;
+      const td=target===date?data:window.Store.getDaily(target);
+      const it={id:uid(),title:fu.text,category:'meeting',party:m.attendees||'',discipline:'',
+        taskId:'',workId:'',priority:'normal',status:'todo',time:'',result:'',blocker:'',blocked:false,followUp:'',
+        meetingId:m.id,scheduledFor:target,createdAt:now,updatedAt:now};
+      td.items=td.items||[]; td.items.push(it);
+      if(target!==date) window.Store.putDaily(target,td);
+      fu.actionId=it.id; fu.actionDate=target; n++;
+    });
+    if(n){
+      window.Store.putDaily(date,data);
+      if(!noRender){ renderItems(); renderFilters(); renderMeetings(); renderRecent(); }
+      if(!silent) toast(`已安排 ${n} 条会后待办`);
+    }else if(!silent) toast('会后待办已按日期安排');
+    return n;
+  }
+  function syncMeetingActions(){
+    let n=0;
+    (data.meetings||[]).forEach(m=>{ n+=generateMeetingActions(m.id,true,true); });
+    return n;
+  }
+  function openMeetingFile(id,fileId){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    const f=meetingFiles(m).find(x=>x.id===fileId); if(!f) return;
+    if(f.kind==='path'){ PMU.openLocalFile(f.path,!!f.isFolder); return; }
+    if(window.PMU&&PMU.openAttachment) PMU.openAttachment(f.attId||f.id);
+  }
+  function meetingFilesModalBody(m){
+    const files=meetingFiles(m);
+    return `<div class="mfile-list">${files.length?files.map(f=>`<div class="mfile-row"><button type="button" class="mfile-open" onclick="Daily.openMeetingFile('${m.id}','${f.id}')" title="打开">${esc(f.name)}</button><span class="mfile-kind">${f.kind==='path'?(f.isFolder?'文件夹':'路径'):'上传'}</span><button type="button" class="mfile-del" onclick="Daily.deleteMeetingFile('${m.id}','${f.id}',true)">删除</button></div>`).join(''):'<div class="empty-daily">还没有会议纪要/附件。</div>'}</div><div class="mfile-add"><button type="button" class="btn primary sm" onclick="Daily.addMeetingFilesTo('${m.id}')">＋ 添加会议纪要 / 附件</button><span class="small muted">可上传小文件，也可引用共享盘路径</span></div>`;
+  }
+  function openMeetingFiles(id){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    window.PMU.openModal('会议纪要 / 附件',meetingFilesModalBody(m),'<button class="btn" onclick="PMU.closeModal()">关闭</button>','620px');
+  }
+  function addMeetingFilesTo(id){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    if(!window.PMU||!window.PMU.fileDialog){ toast('文件模块未加载'); return; }
+    window.PMU.fileDialog({
+      title:'添加会议纪要 / 附件', sub:'会议纪要、签到表、照片、签字页等；可上传小文件，也可引用共享盘路径',
+      multiple:true, saveText:'加入会议',
+      onSave: async ({files,paths})=>{
+        if(!files.length&&!paths.length) return;
+        const list=meetingFiles(m).slice();
+        try{
+          for(const f of files){
+            const meta=await window.Attachments.add(f,'',window.Store.currentId());
+            list.push({id:uid(),name:f.name,kind:'upload',attId:meta.id,size:meta.size,createdAt:nowISO()});
+          }
+          for(const p of paths){
+            let info={isFolder:false};
+            try{ info=await window.PMU.inspectPath(p); }catch(e){}
+            list.push({id:uid(),name:meetingFileName(p),kind:'path',path:p,isFolder:!!info.isFolder,createdAt:nowISO()});
+          }
+        }catch(e){ alert('会议附件保存失败：'+e.message); return; }
+        m.files=list;
+        window.Store.putDaily(date,data); renderMeetings();
+        if(window.PMU.closeFileDialog) window.PMU.closeFileDialog();
+        openMeetingFiles(id);
+        toast('会议纪要/附件已添加');
+      }
+    });
+  }
+  async function deleteMeetingFile(id,fileId,refresh){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    const f=meetingFiles(m).find(x=>x.id===fileId); if(!f) return;
+    if(!confirm(`删除会议附件“${f.name}”？`)) return;
+    if(f.kind!=='path'&&f.attId&&window.Attachments){ try{ await window.Attachments.del(f.attId); }catch(e){} }
+    m.files=meetingFiles(m).filter(x=>x.id!==fileId);
+    window.Store.putDaily(date,data); renderMeetings(); toast('会议附件已删除');
+    if(refresh) openMeetingFiles(id);
+  }
+  function removeMeeting(id){
+    const m=(data.meetings||[]).find(x=>x.id===id); if(!m) return;
+    if(!confirm('删除会议记录“'+m.title+'”？已生成的今日动作会保留。')) return;
+    if(meetingEditInline&&meetingEditId===id) closeMeetingForm(true);
+    meetingFiles(m).forEach(f=>{ if(f.kind!=='path'&&f.attId&&window.Attachments) window.Attachments.del(f.attId).catch(()=>{}); });
+    data.meetings=data.meetings.filter(x=>x.id!==id);
+    window.Store.putDaily(date,data); renderMeetings(); renderRecent(); toast('会议记录已删除');
+  }
+
+  function syncReview(){
+    data.review=Object.assign({done:'',undone:'',tomorrow:'',help:'',note:''},data.review||{},{
+      done:$('#r-done').value.trim(),undone:$('#r-undone').value.trim(),
+      tomorrow:$('#r-tomorrow').value.trim(),help:$('#r-help').value.trim()
+    });
+  }
+  function saveReview(showToast){
+    syncReview(); window.Store.putDaily(date,data);
+    $('#review-state').textContent='已保存 '+timeLabel();
+    renderRecent();
+    if(showToast) toast('复盘已保存');
+  }
+  function autoReview(){
+    const has=$('#r-done').value.trim()||$('#r-undone').value.trim()||$('#r-tomorrow').value.trim()||$('#r-help').value.trim();
+    if(has&&!confirm('会覆盖当前复盘内容，继续？')) return;
+    const done=data.items.filter(x=>x.status==='done');
+    const open=data.items.filter(x=>x.status!=='done'&&x.status!=='carried');
+    const carried=data.items.filter(x=>x.status==='carried');
+    $('#r-done').value=done.length?done.map((x,i)=>`${i+1}. ${x.title}${x.result?'：'+x.result:''}`).join('\n'):'';
+    $('#r-undone').value=open.length?open.map((x,i)=>`${i+1}. ${x.title}【${ST[x.status]||x.status}】${x.blocked&&x.blocker?'（卡点：'+x.blocker+'）':''}`).join('\n'):'';
+    const tom=[...carried,...open.filter(x=>x.priority==='high')].map(x=>'· '+x.title);
+    $('#r-tomorrow').value=tom.length?tom.join('\n'):'';
+    const help=data.items.filter(x=>x.blocked&&x.status!=='done'&&x.blocker).map(x=>'· '+x.title+'：'+x.blocker);
+    $('#r-help').value=help.length?help.join('\n'):'';
+    saveReview(false); $('#review-state').textContent='已按今日动作生成，可继续修改';
+  }
+
+  function buildReport(){
+    syncReview();
+    const total=data.items.length, done=data.items.filter(x=>x.status==='done');
+    const open=data.items.filter(x=>x.status!=='done'&&x.status!=='carried');
+    const carried=data.items.filter(x=>x.status==='carried');
+    const blocked=data.items.filter(x=>x.blocked&&x.status!=='done');
+    const rate=total?Math.round(done.length/total*100):0;
+    const blank=s=>/^(无|暂无|今日暂无.*|无未完成动作|按计划表明日节点推进)[。.]?$/.test(String(s||'').trim());
+    const clean=s=>blank(s)?'':String(s||'').trim();
+    const L=[];
+    let secNo=0;
+    const sec=t=>`${['一','二','三','四','五','六','七'][secNo++]}、${t}`;
+    L.push(`【技术条线 · 每日管理】${date} ${weekday(date)}`);
+    L.push(`项目：${window.PM.project?.name||'—'}`);
+    const focusParts=focusNoteText().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    L.push(`今日重点：${focusParts.join('；')||'—'}`);
+    L.push(`动作完成：${done.length}/${total}（${rate}%）${carried.length?`，转明日 ${carried.length}`:''}`);
+    L.push('');
+    L.push(sec('今日完成'));
+    L.push(clean(data.review.done)||(done.length?done.map((x,i)=>`${i+1}. ${x.title}${x.result?'——'+x.result:''}`).join('\n'):'无'));
+    L.push('');
+    L.push(sec('进行中 / 未完成'));
+    L.push(clean(data.review.undone)||(open.length?open.map((x,i)=>`${i+1}. ${x.title}【${ST[x.status]||x.status}】${x.blocked&&x.blocker?'（卡点：'+x.blocker+'）':''}`).join('\n'):'无'));
+    if(blocked.length){
+      L.push(''); L.push(sec('卡点 / 需协调'));
+      L.push(blocked.map((x,i)=>`${i+1}. ${x.title}${x.blocker?'：'+x.blocker:''}`).join('\n'));
+    }
+    let wItems=[];
+    try{ wItems=window.Store.openWorkItems().filter(w=>w.taskId&&taskById(w.taskId)).slice(0,12); }catch(e){ wItems=[]; }
+    if(wItems.length){
+      L.push(''); L.push(sec('未闭环事项'));
+      L.push(wItems.map((w,i)=>{
+        const t=taskById(w.taskId);
+        return `${i+1}. ${w.title}【${wiLabel(w.status)}】${t?`（${t.seq||''} ${t.name}）`:''}${w.nextFollowUp?` 下次跟进 ${fmt(w.nextFollowUp)}`:''}${w.promiseDate?` 承诺 ${fmt(w.promiseDate)}`:''}${w.latest?`；最新：${w.latest.title}`:''}`;
+      }).join('\n'));
+    }
+    const tom=clean(data.review.tomorrow)||carried.map(x=>'· '+x.title).join('\n');
+    L.push(''); L.push(sec('明日重点')); L.push(tom||'按计划表明日节点推进。');
+    if(clean(data.review.help)){ L.push(''); L.push(sec('需协调 / 支持')); L.push(clean(data.review.help)); }
+    if((data.meetings||[]).length){
+      L.push(''); L.push(sec('会议 / 沟通'));
+      data.meetings.slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))).forEach(m=>{
+        L.push(`· ${m.time?m.time+' ':''}${m.title}${m.attendees?'（'+m.attendees+'）':''}${m.notes?'：'+m.notes:''}`);
+      });
+    }
+    return L.join('\n');
+  }
+  function openReport(){
+    $('#report-text').value=buildReport(); $('#report-modal').classList.add('open'); $('#report-tip').textContent='可直接复制到微信/邮件；也可以下载 TXT。';
+  }
+  function closeReport(){ $('#report-modal').classList.remove('open'); }
+  async function copyReport(){
+    const ta=$('#report-text'); ta.focus(); ta.select();
+    try{ await navigator.clipboard.writeText(ta.value); $('#report-tip').textContent='已复制到剪贴板'; }
+    catch(e){ try{ document.execCommand('copy'); $('#report-tip').textContent='已复制到剪贴板'; }catch(_){ $('#report-tip').textContent='复制失败，请手动全选复制'; } }
+  }
+  function downloadReport(){
+    const blob=new Blob([$('#report-text').value],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`每日管理_${date}.txt`; document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1200);
+  }
+
+  function exportCSV(){
+    if(!data.items.length){ toast('今天没有动作可导出'); return; }
+    const head=['日期','管理动作','类别','协同方','专业','关联计划任务','优先级','状态','计划时间','结果/输出','卡点','后续安排'];
+    const priName={high:'高',normal:'中',low:'低'};
+    const rows=data.items.map(it=>{
+      const t=taskById(it.taskId);
+      return [date,it.title,catName(it.category),it.party||'',it.discipline||'',t?taskLabel(t):'',priName[it.priority]||'',ST[it.status]||it.status,it.time||'',it.result||'',it.blocker||'',it.followUp||''];
+    });
+    const csv=[head,...rows].map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`每日管理_${date}.csv`; document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1200);
+  }
+
+  function quick(cat,prefix){
+    const el=$('#a-title'); const cur=el.value.trim();
+    el.value=cur?prefix+cur:prefix; $('#a-cat').value=cat; el.focus();
+    el.setSelectionRange(el.value.length,el.value.length);
+  }
+  function renderTpls(){
+    $('#tpl-list').innerHTML=ACTION_TPL.map(g=>`<div class="tpl-group"><h5>${esc(g.group)}</h5><div class="quick-templates" style="margin-top:0">${g.items.map(t=>`<button type="button" class="qt-chip" onclick="Daily.useTpl('${g.cat}','${esc(t)}：')">${esc(t)}</button>`).join('')}</div></div>`).join('');
+  }
+  function openTplModal(){ renderTpls(); $('#tpl-modal').classList.add('open'); }
+  function closeTplModal(){ $('#tpl-modal').classList.remove('open'); }
+  function useTpl(cat,prefix){ quick(cat,prefix); closeTplModal(); }
+
+  window.Daily={
+    load,
+    filter(f){ filter=f; renderItems(); },
+    add, toggleDone, setStatus, carry, togglePin, openMatterFiles, remove, toggleEdit, saveEdit,
+    pickForAdd, clearAddTask, pickForEdit, pickEditWork, setEditWork, createEditWork, pickTask, closePicker, clearPicker,
+    addSuggestion, addAllSuggestions,
+    closeMatter,
+    toggleMeetingForm, toggleNewMeeting, meetingCardClick, saveMeeting, editMeeting, cancelMeeting, addMeetingFiles, removeMeetingTempFile, generateMeetingActions, openMeetingFile, openMeetingFiles, addMeetingFilesTo, deleteMeetingFile, removeMeeting, openMeetingHistory, filterMeetingHistory, openMeetingDay, addMeetingFollowUp, addMeetingFollowUpAfter, pasteMeetingFollowUps, toggleMeetingFav, toggleMeetingFavFilter, setMeetingRange, applyMeetingRange, clearMeetingRange, copyMeetingMessage, copyMeetingMsg,
+    saveFocusNote, focusToAction, focusExtract, updateFocusExtractCount, createFocusActions, rowClick, toggleAddMore,
+    saveReview, autoReview,
+    openReport, closeReport, copyReport, downloadReport,
+    exportCSV, quick, openTplModal, closeTplModal, useTpl, setTab, toggleSuggestions
+  };
+
+  // 初始化
+  fillStaticSelects();
+  const initialCarry=autoCarryYesterday();
+  renderAll();
+  if(initialCarry) toast(`已自动带入 ${initialCarry} 条昨日未完成动作`);
+
+  // 事件
+  $('#prev-day').onclick=()=>load(shift(date,-1));
+  $('#next-day').onclick=()=>load(shift(date,1));
+  $('#today-btn').onclick=()=>load(localToday());
+  $('#date-input').onchange=e=>load(e.target.value);
+  $('#add-form').onsubmit=e=>{e.preventDefault();add();};
+  $$('#r-done,#r-undone,#r-tomorrow,#r-help').forEach(el=>el.addEventListener('change',()=>saveReview(false)));
+  $('#save-review').onclick=()=>saveReview(true);
+  $('#auto-review').onclick=autoReview;
+  $('#add-meeting').onclick=()=>toggleNewMeeting();
+  $('#meeting-form').onsubmit=e=>{e.preventDefault();saveMeeting();};
+  $('#meeting-form').addEventListener('input',markMeetingDirty);
+  $('#meeting-form').addEventListener('change',markMeetingDirty);
+  $('#m-add-files').onclick=addMeetingFiles;
+  $('#report-btn').onclick=openReport;
+  $('#copy-report').onclick=copyReport;
+  $('#download-report').onclick=downloadReport;
+  $('#csv-btn').onclick=exportCSV;
+  $('#print-btn').onclick=printDay;
+  $('#add-all').onclick=addAllSuggestions;
+  $('#tp-search').addEventListener('input',renderPickerList);
+  $('#task-picker').addEventListener('click',e=>{ if(e.target.id==='task-picker') closePicker(); });
+  $('#tpl-modal').addEventListener('click',e=>{ if(e.target.id==='tpl-modal') closeTplModal(); });
+  $('#report-modal').addEventListener('click',e=>{ if(e.target.id==='report-modal') closeReport(); });
+  document.addEventListener('pm:task-updated',()=>{
+    if(!$$('.d-edit').some(x=>!x.hidden)){
+      data=window.Store.getDaily(date);
+      renderKpis(); renderItems(); renderSuggestions();
+    }
+    renderPendingMatters();
+  });
+  document.addEventListener('pm:task-updated',()=>renderSuggestions());
+})();
+</script>
+</body>
+</html>

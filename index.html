@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>总览 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero">
+    <div class="hero-row">
+      <div>
+        <h1 id="hero-title">技术条线进度计划</h1>
+        <div class="sub" id="hero-sub">以项目计划大表为骨架，叠加管理动作、关注点与成果模板 · 技术主责 / 技术配合</div>
+        <div class="hero-next" id="hero-next" hidden></div>
+      </div>
+      <div class="hero-dates">
+        <div class="hero-date"><div class="k" id="hero-land-label">拿地</div><div class="v" id="hero-land">—</div></div>
+        <div class="hero-date" id="hero-open-wrap"><div class="k">展示区开放</div><div class="v" id="hero-open">—</div></div>
+        <div class="hero-date" id="hero-presale-wrap"><div class="k">预售证</div><div class="v" id="hero-presale">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid-2">
+    <div class="card" id="stage-card">
+      <div class="card-h"><h2 id="stage-title">阶段推进</h2><span class="hint" id="stage-hint">进度=已完成/任务数</span></div>
+      <div id="stages"></div>
+    </div>
+    <div class="card" id="milestone-card">
+      <div class="card-h"><h2>关键里程碑</h2><span class="hint">顶层层级节点</span></div>
+      <div class="milestones" id="milestones"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card" id="warning-card">
+      <div class="card-h"><h2>已到期未报 / 延期</h2><span class="hint">按计划完成日排序 · 点击查看任务卡</span></div>
+      <div id="warnings"></div>
+    </div>
+    <div class="card" id="types-card">
+      <div class="card-h"><h2>任务类型分布</h2><span class="hint">12 类管理动作</span></div>
+      <div id="types"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card" id="upcoming-card">
+      <div class="card-h"><h2>近 45 天启动</h2><span class="hint">含未开始/进行中，按计划开始日排序</span></div>
+      <div id="upcoming"></div>
+    </div>
+    <div class="card" id="quality-card">
+      <div class="card-h"><h2>数据质量提示</h2><span class="hint">原表口径问题，已在编制说明中列明</span></div>
+      <div id="quality"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="card-h"><h2>快速入口</h2><span class="hint">离线可用 · 不依赖网络</span></div>
+    <div class="quick">
+      <a href="daily.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span><span><div class="qt">每日管理</div><div class="qd">今天做什么、找谁、要什么结果、卡在哪里；任务推进记录自动汇总到这里</div></span></a>
+      <a href="plan.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><div class="qt">计划主表</div><div class="qd">202 条任务，按阶段/专业/级别/状态筛选，展开看关注点</div></span></a>
+      <a href="gantt.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14"/><path d="M7 8h8M7 12h12M7 16h5"/></svg></span><span><div class="qt">甘特图</div><div class="qd">按阶段或专业分组，里程碑菱形、今日线、月/季缩放</div></span></a>
+      <a href="reports.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span><div class="qt">周报/月报</div><div class="qd">本期完成/应完成未完成/下期到期/风险；例会看板四列</div></span></a>
+      <a href="templates.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><div class="qt">模板库</div><div class="qd">35 个核心模板 + 728 个源文件，直接打开或复制路径</div></span></a>
+      <a href="checklists.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span><div class="qt">检查清单</div><div class="qd">会签交圈、四图核对、图审要点、样板评审、交付一房五验</div></span></a>
+      <a href="settings.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg></span><span><div class="qt">项目与模板</div><div class="qd">新建标准项目或自定义工作台、切换/复制项目、导出/导入 JSON</div></span></a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>作品集演示版 · 数据为示例数据（已脱敏）· 模板库为结构示意</div>
+    <div>2026-12-30 · 修改只保存在你的浏览器</div>
+  </footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {PM,TPL,esc,fmt,daysBetween,today,statusBadge,taskById,stageOf,openTask}=window.PMU;
+  const S=PM.stats;
+  const isCustom=PM.project?.kind==='custom';
+  PMU.renderHeader('index.html');
+  document.querySelectorAll('.nav a[href="merge.html"],.nav a[href="review.html"]').forEach(a=>a.remove());
+  document.getElementById('hero-title').textContent=isCustom?PM.project.name:`${PM.project.name} · 技术条线进度计划`;
+  document.getElementById('hero-land').textContent=PM.project.landDate||'—';
+  document.getElementById('hero-open').textContent=PM.project.openDate||'—';
+  document.getElementById('hero-presale').textContent=PM.project.preSaleDate||'—';
+  if(PM.project?.isDemo){ const sub=document.getElementById('hero-sub'); if(sub) sub.textContent='这是一个示例模板：每个功能都有示例数据，可直接练习；正式项目请另建'; }
+  if(isCustom){
+    const sub=document.getElementById('hero-sub');
+    if(sub) sub.textContent='不套标准项目模板：按“非项目工作”阶段自行新增任务；关注点、成果和推进记录照常使用';
+    const ll=document.getElementById('hero-land-label'); if(ll) ll.textContent='起始';
+    const ow=document.getElementById('hero-open-wrap'); if(ow) ow.hidden=true;
+    const pw=document.getElementById('hero-presale-wrap'); if(pw) pw.hidden=true;
+  }
+
+  const pct=Math.round(S.done/Math.max(1,S.total-S.na)*100);
+  const kpis=isCustom?[
+    {n:S.total,l:'工作事项',s:'按非项目工作阶段管理',c:'',href:'plan.html'},
+    {n:S.done,l:'已完成',s:`完成率 ${pct}%`,c:'green',href:'plan.html?status=done'},
+    {n:S.ongoing+S.notstarted,l:'进行中 / 未开始',s:`进行中 ${S.ongoing} · 未开始 ${S.notstarted}`,c:'',href:'plan.html?quick=undone'},
+    {n:S.overdue,l:'已到期未报',s:'需更新状态',c:'amber',href:'plan.html?quick=overdue'},
+  ]:[
+    {n:S.total,l:'技术条线任务',s:`主责 ${S.core} · 配合 ${S.support} · 外部 ${S.external}`,c:'',href:'plan.html'},
+    {n:S.milestones,l:'里程碑',s:`一级 ${S.level1} · 二级 ${S.level2}`,c:'blue',href:'plan.html?quick=milestone'},
+    {n:S.assess,l:'公司考核节点',s:'原表“是否考核=是”',c:'red',href:'plan.html?quick=assess'},
+    {n:S.done,l:'已完成',s:`完成率 ${pct}%`,c:'green',href:'plan.html?status=done'},
+    {n:S.overdue,l:'已到期未报',s:'需项目更新状态',c:'amber',href:'plan.html?quick=overdue'},
+    {n:S.ongoing+S.notstarted,l:'进行中 / 未开始',s:`进行中 ${S.ongoing} · 未开始 ${S.notstarted}`,c:'',href:'plan.html?quick=undone'},
+    {n:TPL.counts?.all||0,l:'模板/源文件',s:`核心模板 ${TPL.counts?.curated||0} 个`,c:'grey',href:'templates.html'},
+  ];
+  document.getElementById('stage-hint').textContent=isCustom?'进度=已完成/工作事项数':`不含 ${PM.tasks.filter(t=>t.optional).length} 条“如适用”（按项目选用） · 进度=已完成/任务数`;
+  const kpiBox=document.getElementById('kpis');
+  kpiBox.innerHTML=kpis.map(k=>`<a class="kpi ${k.c}" href="${k.href||'plan.html'}" title="查看 ${k.l}"><div class="n">${k.n}</div><div class="l">${k.l}</div><div class="s">${k.s}</div></a>`).join('');
+  kpiBox.style.gridTemplateColumns=isCustom?'repeat(4,minmax(0,1fr))':'';
+
+  const main=PM.stages.filter(s=>s.type==='main'), tracks=PM.stages.filter(s=>s.type==='track');
+  const active=PM.tasks.filter(t=>!t.optional);
+  const row=s=>{
+    const arr=active.filter(t=>t.stage===s.id);
+    const b={total:arr.length,done:arr.filter(t=>t.status==='done').length,overdue:arr.filter(t=>['overdue','delayed'].includes(t.status)).length};
+    const p=b.total?Math.round(b.done/b.total*100):0;
+    const go=`location.href='plan.html?stage=${encodeURIComponent(s.id)}'`;
+    return `<div class="stage-row" data-stage="${s.id}" role="link" tabindex="0" title="查看「${esc(s.name)}」阶段任务" onclick="${go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${go}}">
+      <div class="stage-name"><span class="dot" style="background:${s.color}"></span><span title="${esc(s.purpose)}">${esc(s.name)}</span></div>
+      <div class="stage-bar"><i style="width:${p}%;background:${s.color}"></i></div>
+      <div class="stage-meta"><b>${b.done}</b>/${b.total} · 逾期 ${b.overdue}</div>
+    </div>`;
+  };
+  const stCount={done:0,ongoing:0,notstarted:0,late:0,other:0};
+  active.forEach(t=>{
+    if(t.status==='done') stCount.done++;
+    else if(t.status==='ongoing') stCount.ongoing++;
+    else if(t.status==='notstarted') stCount.notstarted++;
+    else if(t.status==='overdue'||t.status==='delayed') stCount.late++;
+    else stCount.other++;
+  });
+  const activeTotal=active.length||1;
+  const progPct=active.length?Math.round(stCount.done/activeTotal*100):0;
+  const segs=[
+    ['已完成',stCount.done,'#2F7D5A'],
+    ['进行中',stCount.ongoing,'#2F6F9F'],
+    ['未开始',stCount.notstarted,'#C9CED6'],
+    ['已到期未报/延期',stCount.late,'#B7791F'],
+    ['其他',stCount.other,'#E6E1D8']
+  ].filter(x=>x[1]>0);
+  const pctOf=n=>Math.round(n/activeTotal*100);
+  const stackBar=segs.map(([l,n,c])=>`<i style="width:${(n/activeTotal*100).toFixed(1)}%;background:${c}" title="${l}：${n} 条（${pctOf(n)}%）"></i>`).join('');
+  const stackLegend=segs.map(([l,n,c])=>`<span class="lg"><span class="sw" style="background:${c}"></span>${l} <b>${n}</b> <span class="muted">${pctOf(n)}%</span></span>`).join('');
+  const progressHtml=`<div class="progress-panel" aria-label="总体进度">
+    <div><div class="ph-label">总体进度</div><div class="ph-num">${progPct}<span>%</span></div><div class="ph-sub">已完成 ${stCount.done} / ${active.length} 条 · 不含“如适用”</div></div>
+    <div><div class="stack-bar" role="img" aria-label="任务状态构成">${stackBar}</div><div class="stack-legend">${stackLegend}</div></div>
+  </div>`;
+  if(isCustom){
+    const custom=PM.stages.filter(s=>s.type==='custom');
+    document.getElementById('stages').innerHTML=`${progressHtml}<div class="stage-list">${custom.map(row).join('')}</div>`;
+    const st=document.getElementById('stage-title'); if(st) st.textContent='工作推进';
+    const sc=document.getElementById('stage-card'); if(sc) sc.style.gridColumn='1/-1';
+    const mc=document.getElementById('milestone-card'); if(mc) mc.hidden=true;
+    const qc=document.getElementById('quality-card'); if(qc) qc.hidden=true;
+    const uc=document.getElementById('upcoming-card'); if(uc) uc.style.gridColumn='1/-1';
+    if(!PM.tasks.length){
+      const tc=document.getElementById('types-card'); if(tc) tc.hidden=true;
+      const wc=document.getElementById('warning-card'); if(wc) wc.style.gridColumn='1/-1';
+    }
+    const qd=document.querySelector('.quick a[href="plan.html"] .qd'); if(qd) qd.textContent='自定义工作台：按非项目工作阶段新增和推进任务';
+  }else{
+    document.getElementById('stages').innerHTML=
+      `${progressHtml}<div class="stage-list">${main.map(row).join('')}</div>
+       <div style="margin:14px 0 8px;font-size:11.5px;color:#94A3B8;letter-spacing:.5px">并行专线</div>
+       <div class="stage-list">${tracks.map(row).join('')}</div>`;
+  }
+
+  const ms=PM.tasks.filter(t=>t.chapter==='M').sort((a,b)=>(a.end||'').localeCompare(b.end||''));
+  const nextMs=ms.find(t=>t.status!=='done'&&t.end&&t.end>=today());
+  document.getElementById('milestones').innerHTML=ms.map(t=>{
+    const late=t.status!=='done'&&t.end&&t.end<today();
+    const isNext=!!nextMs&&nextMs.id===t.id;
+    return `<div class="ms ${t.status==='done'?'done':late?'overdue':''}${isNext?' next':''}" onclick="if(!event.target.closest('a'))PMU.openTask('${t.id}')">
+      <span class="pin"></span>
+      <div><div class="nm"><a href="javascript:void(0)" onclick="PMU.openTask('${t.id}')">${esc(t.name)}</a>${isNext?'<span class="badge-next">下一个</span>':''}</div>
+      <div class="small muted">${t.actual?'实际 '+fmt(t.actual):(t.status==='done'?'已完成':'计划 '+fmt(t.end))}</div></div>
+      <div class="dt">${fmt(t.end)}</div>
+    </div>`;
+  }).join('');
+  if(!isCustom&&nextMs){
+    const hn=document.getElementById('hero-next');
+    if(hn){ const dd=daysBetween(today(),nextMs.end); hn.hidden=false; hn.innerHTML=`<span class="hn-dot"></span>下一里程碑 <b>${esc(nextMs.name)}</b><span>· ${fmt(nextMs.end)}</span><span class="hn-days">${dd===0?'就是今天':dd>0?'还有 '+dd+' 天':'已超期 '+(-dd)+' 天'}</span>`; hn.onclick=()=>openTask(nextMs.id); }
+  }
+
+  document.getElementById('warnings').innerHTML=(S.warnings||[]).slice(0,10).map(w=>`
+    <div class="warn-row" onclick="if(!event.target.closest('a'))PMU.openTask('${w.id}')">
+      <div class="seq">${esc(w.seq)}</div>
+      <div class="nm"><a href="javascript:void(0)" onclick="PMU.openTask('${w.id}')">${esc(w.name)}</a><div class="small muted">${esc(w.stage)}</div></div>
+      <div class="dt">${fmt(w.end)}</div>
+      <div class="days">${w.days>0?'+'+w.days+'天':''}</div>
+    </div>`).join('')||'<div class="empty-inline">当前没有已到期未报或延期的任务</div>';
+
+  const max=Math.max(...S.byType.map(x=>x.total),1);
+  document.getElementById('types').innerHTML=S.byType.map(x=>{
+    const href='plan.html'+(x.id?`?type=${encodeURIComponent(x.id)}`:'');
+    return `<a class="type-row" href="${href}" title="查看「${esc(x.name)}」类型任务"><div>${esc(x.name)}</div><div class="type-bar"><i style="width:${x.total/max*100}%"></i></div><div class="type-val">${x.total}</div></a>`;
+  }).join('');
+
+  const t0=today();
+  const up=PM.tasks.filter(t=>t.start&&t.start>=t0&&daysBetween(t0,t.start)<=45&&!['done','na','delayed'].includes(t.status)).sort((a,b)=>(a.start||'').localeCompare(b.start||'')).slice(0,10);
+  document.getElementById('upcoming').innerHTML=up.map(t=>`
+    <div class="warn-row" onclick="if(!event.target.closest('a'))PMU.openTask('${t.id}')">
+      <div class="seq">${esc(t.seq||'—')}</div>
+      <div class="nm"><a href="javascript:void(0)" onclick="PMU.openTask('${t.id}')">${esc(t.name)}</a><div class="small muted">${esc(t.stageName)} · ${esc(t.typeName)}</div></div>
+      <div class="dt">${fmt(t.start)}</div>
+      <div class="days" style="color:#2F6F9F">${daysBetween(t0,t.start)}天</div>
+    </div>`).join('')||'<div class="empty-inline">近 45 天无新启动任务</div>';
+
+  const issues=S.issues||[];
+  const legacy=issues.filter(x=>x.field==='标准计划日期').length;
+  const assessNum=issues.filter(x=>x.field==='公司考核计划日期').length;
+  const q=[
+    ['成果栏为空',S.noDeliverable,'条','原表未填写成果物，已按任务类型补默认值'],
+    ['标准日期为历史模板值',legacy,'条','2021—2023 残留，已按拿地日+工期重算'],
+    ['考核日期填成天数',assessNum,'条','原表“公司考核计划日期”列混入天数'],
+    ['无计划日期',S.unscheduled,'条','待项目补充或确认不适用'],
+  ];
+  document.getElementById('quality').innerHTML=q.map(([l,n,u,d])=>`
+    <div style="display:grid;grid-template-columns:1fr 56px;gap:8px;padding:9px 0;border-bottom:1px dashed #EEF2F7">
+      <div><div style="font-size:12.5px">${l}</div><div class="small muted">${d}</div></div>
+      <div style="text-align:right"><b style="font-size:18px;color:#B7791F">${n}</b><span class="small muted">${u}</span></div>
+    </div>`).join('')+`<div style="margin-top:10px"><a class="small" href="about.html#issues">查看完整数据问题清单 →</a></div>`;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/app.ico">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模板库 · 技术条线项目管理进度计划表</title>
+<script src="assets/boot.js?v=20261111r"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261111r">
+<link rel="stylesheet" href="assets/ui-refresh.css?v=20261215">
+<style>
+  .lib-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
+  .lib-head h2{font-size:15px;margin:0}
+  .frow .folder-tag{font-size:10px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .flat .frow{grid-template-columns:38px 1fr 220px 64px 60px 140px}
+  .flat .frow .folder-tag{display:block}
+  .mgr-head{display:grid;grid-template-columns:1fr 110px 90px 170px;gap:8px;padding:5px 4px;border-bottom:1px solid var(--line);font-size:10.5px;color:#64748B;font-weight:700}
+  .mgr-list{max-height:360px;overflow:auto}
+  .mgr-row{display:grid;grid-template-columns:1fr 110px 90px 170px;gap:8px;align-items:center;padding:6px 4px;border-top:1px dashed var(--line2);font-size:11.5px}
+  .mgr-row .mgr-name{min-width:0}
+  .mgr-row .mgr-path{font-size:10px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mgr-row .mgr-status{font-size:10.5px;color:#64748B}
+  .mgr-row .ops{text-align:right;white-space:nowrap}
+  .mgr-row .ops button{font-size:11px;margin-left:7px;background:none;border:0;color:var(--blue);cursor:pointer;padding:0}
+  .mgr-row .ops button.danger{color:#B4424E}
+  @media(max-width:700px){.mgr-head{display:none}.mgr-row{grid-template-columns:1fr 90px}.mgr-row .mgr-status{display:none}}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main class="wrap page">
+  <section class="hero" style="padding:20px 24px">
+    <div class="hero-row">
+      <div><h1 style="font-size:21px">成果模板库</h1><div class="sub">23 项体系化成果 + 36 个全流程品质节点制度，按“制度 / 流程 / 模板 / 案例”归档</div></div>
+      <div class="hero-dates">
+        <div class="hero-date"><div class="k">源文件</div><div class="v" id="c-all">—</div></div>
+        <div class="hero-date"><div class="k">可用模板</div><div class="v" id="c-tpl">—</div></div>
+        <div class="hero-date"><div class="k">核心模板</div><div class="v" id="c-core">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note-box">作品集演示版：模板库用于展示“制度 / 流程 / 模板 / 案例”的归档结构与字段，模板原件不随网页发布；点击“打开”会提示说明，“复制路径”可复制模板在成果模板库中的示例路径。</div>
+
+  <div class="card" id="manage" style="margin-bottom:16px">
+    <div class="card-h"><h2>模板库管理</h2><span class="hint">更新旧制度 / 上传新文件 / 下架删除</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:9px">
+      <button class="btn primary" id="tpl-add">＋ 添加模板/制度</button>
+      <button class="btn" id="tpl-export">导出模板库</button>
+      <label class="btn" style="cursor:pointer">导入模板库<input id="tpl-import" type="file" accept=".json" style="display:none"></label>
+      <span class="small muted">上传的文件保存到工作台目录 <span class="mono">_模板与制度</span>，随文件夹一起搬移。</span>
+    </div>
+    <div class="mgr-head"><span>名称 / 路径</span><span>标签</span><span>状态</span><span style="text-align:right">操作</span></div>
+    <div id="tpl-manage-list" class="mgr-list"></div>
+    <div class="small muted" style="margin-top:6px">内置模板可“编辑”换成本机新文件（覆盖原路径）或“下架”；自定义模板可编辑/删除。下架或删除会自动从所有任务解除关联。</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>核心模板 · <span id="core-count">35</span> 个</h2><span class="hint">与计划表任务直接关联的模板/制度</span></div>
+    <div class="tpl-grid" id="core"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>全部文件</h2><span class="hint" id="lib-count"></span></div>
+    <div class="lib-head">
+      <input id="q" class="input search" placeholder="搜索文件名 / 所在文件夹 / 标签…">
+      <select id="cat" class="input"><option value="">全部来源</option><option value="23项成果">23项成果</option><option value="品质节点制度">品质节点制度</option></select>
+      <select id="ext" class="input"><option value="">全部格式</option></select>
+      <label class="small muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="onlyTpl" checked> 只看模板/制度/清单</label>
+      <button class="btn" id="reset">重置</button>
+    </div>
+    <div id="lib"></div>
+  </div>
+  <div class="modal-overlay" id="tpl-modal">
+    <div class="modal-card" style="max-width:720px">
+      <div class="modal-h"><h3 id="tpl-modal-title">添加模板/制度</h3><button class="x" data-close>×</button></div>
+      <div class="modal-b">
+        <div class="form-grid">
+          <div class="field span2"><label>名称 *</label><input id="tm-label" placeholder="如 产品设计管理办法（2026版）"></div>
+          <div class="field"><label>标签</label><input id="tm-tag" placeholder="如 总纲·制度"></div>
+          <div class="field"><label>类型</label><select id="tm-kind"><option>制度</option><option>模板</option><option>流程</option><option>清单</option><option>指引</option><option>案例</option></select></div>
+          <div class="field span4"><label>文件路径（相对工作台目录）</label><input id="tm-path" placeholder="如 成果模板库/21.《产品设计管理办法（2026版）》/..."></div>
+          <div class="field span2"><label>文件名</label><input id="tm-name"></div>
+          <div class="field"><label>扩展名</label><input id="tm-ext" placeholder="docx"></div>
+          <div class="field"><label>大小</label><input id="tm-size" placeholder="如 50.7KB"></div>
+          <div class="field span4"><label>上传新文件（保存到 _模板与制度）</label><input type="file" id="tm-file"><span id="tm-up-status" class="small muted"></span></div>
+        </div>
+      </div>
+      <div class="modal-f"><button class="btn danger" id="tm-del" style="display:none">删除/下架</button><span style="flex:1"></span><button class="btn" data-close>取消</button><button class="btn primary" id="tm-save">保存</button></div>
+    </div>
+  </div>
+  <footer class="footer"><div>作品集演示版 · 数据为示例数据</div><div>2026-12-30</div></footer>
+</main>
+<script src="data/plan.js?v=20261111r"></script>
+<script src="data/template.js?v=20261111r"></script>
+<script src="data/templates.js?v=20261111r"></script>
+<script src="assets/store.js?v=20261111r"></script>
+<script src="assets/attachments.js?v=20261111r"></script>
+<script src="assets/common.js?v=20261111r"></script>
+<script src="assets/editor.js?v=20261111r"></script>
+<script src="assets/backup.js?v=20261111r"></script>
+<script>
+(function(){
+  const {TPL,esc,fileHref,copyPath,toast}=window.PMU;
+  PMU.renderHeader('templates.html');
+  document.getElementById('c-all').textContent=TPL.counts.all;
+  document.getElementById('c-tpl').textContent=TPL.counts.templates;
+  document.getElementById('c-core').textContent=TPL.counts.curated;
+
+  const exts=[...new Set(TPL.files.map(f=>f.ext))].sort();
+  const extSel=document.getElementById('ext'); exts.forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=e.toUpperCase();extSel.appendChild(o);});
+
+  const state={q:'',cat:'',ext:'',onlyTpl:true};
+
+  /* ---------- 模板库管理 ---------- */
+  const tplStore=()=>window.TemplateStore.store();
+  let editingId=null, editingBase=false;
+  function findTpl(id){
+    const base=(TPL._baseCurated||[]).find(x=>x.id===id);
+    if(base) return {...base,...(tplStore().overrides[id]||{}),id};
+    return tplStore().custom.find(x=>x.id===id)||null;
+  }
+  function renderManager(){
+    const ov=tplStore().overrides||{};
+    const base=(TPL._baseCurated||[]).map(c=>({...c,_base:true}));
+    const custom=tplStore().custom.slice();
+    const rows=base.concat(custom).map(c=>{
+      const isCustom=c.source==='custom'||!c._base;
+      const o=ov[c.id]||{};
+      const hidden=!!o.hidden;
+      const modified=!!o&&!hidden;
+      return `<div class="mgr-row">
+        <span class="mgr-name"><b>${esc(c.label)}</b><div class="mgr-path" title="${esc(c.path)}">${esc(c.path)}</div></span>
+        <span>${esc(c.tag||'')}<div class="small muted">${esc(c.kind||'')}</div></span>
+        <span class="mgr-status">${isCustom?'自定义':(hidden?'已下架':(modified?'已修改':'内置'))}</span>
+        <span class="ops">
+          <button data-edit="${c.id}">编辑</button>
+          ${hidden?`<button data-restore="${c.id}">恢复</button>`:''}
+          ${isCustom?`<button class="danger" data-del="${c.id}">删除</button>`:(hidden?'':`<button class="danger" data-del="${c.id}">下架</button>`)}
+        </span>
+      </div>`;
+    }).join('');
+    document.getElementById('tpl-manage-list').innerHTML=rows||'<div class="muted small" style="padding:10px">暂无模板</div>';
+  }
+  function closeTplModal(){ document.getElementById('tpl-modal').classList.remove('open'); }
+  function openTplModal(id){
+    editingId=id||null;
+    const c=id?findTpl(id):null;
+    editingBase=!!(c&&!tplStore().custom.some(x=>x.id===id));
+    document.getElementById('tpl-modal-title').textContent=id?'编辑模板/制度':'添加模板/制度';
+    document.getElementById('tm-label').value=c?c.label:'';
+    document.getElementById('tm-tag').value=c?c.tag:'';
+    document.getElementById('tm-kind').value=(c&&c.kind)||'制度';
+    document.getElementById('tm-path').value=c?c.path:'';
+    document.getElementById('tm-name').value=c?c.name:'';
+    document.getElementById('tm-ext').value=c?c.ext:'';
+    document.getElementById('tm-size').value=c?c.sizeText:'';
+    document.getElementById('tm-up-status').textContent='';
+    document.getElementById('tm-file').value='';
+    const del=document.getElementById('tm-del');
+    del.style.display=id?'inline-flex':'none';
+    del.textContent=editingBase?'下架模板':'删除模板';
+    document.getElementById('tpl-modal').classList.add('open');
+  }
+  async function uploadTplFile(file){
+    const status=document.getElementById('tm-up-status');
+    if(!file) return;
+    if(true){ status.textContent='作品集演示版：不支持上传模板文件，仅展示模板库结构。'; return; }
+    status.textContent='上传中…';
+    try{
+      const r=await fetch('/api/template-upload?name='+encodeURIComponent(file.name),{method:'POST',body:file});
+      const j=await r.json();
+      if(!r.ok||!j.ok) throw new Error(j.error||('HTTP '+r.status));
+      document.getElementById('tm-path').value=j.path;
+      document.getElementById('tm-name').value=j.name;
+      document.getElementById('tm-ext').value=j.ext||'';
+      document.getElementById('tm-size').value=window.Attachments?Attachments.humanSize(j.size):'';
+      status.textContent='已上传：'+j.path;
+    }catch(e){ status.textContent='上传失败：'+e.message; }
+  }
+  document.getElementById('tpl-add').onclick=()=>openTplModal(null);
+  document.getElementById('tm-file').addEventListener('change',e=>uploadTplFile(e.target.files[0]));
+  document.querySelectorAll('#tpl-modal [data-close]').forEach(b=>b.onclick=closeTplModal);
+  document.getElementById('tpl-modal').addEventListener('click',e=>{ if(e.target.id==='tpl-modal') closeTplModal(); });
+  document.getElementById('tm-save').onclick=()=>{
+    const label=document.getElementById('tm-label').value.trim();
+    if(!label){ alert('请填写名称'); return; }
+    if(!document.getElementById('tm-path').value.trim()){ alert('请先上传文件或填写文件路径'); return; }
+    const fields={
+      label,
+      tag:document.getElementById('tm-tag').value.trim(),
+      kind:document.getElementById('tm-kind').value,
+      path:document.getElementById('tm-path').value.trim(),
+      name:document.getElementById('tm-name').value.trim(),
+      ext:document.getElementById('tm-ext').value.trim().replace(/^\./,'').toLowerCase(),
+      sizeText:document.getElementById('tm-size').value.trim()
+    };
+    if(editingId) window.TemplateStore.update(editingId,fields);
+    else window.TemplateStore.add(fields);
+    closeTplModal(); location.hash='#manage'; location.reload();
+  };
+  document.getElementById('tm-del').onclick=()=>{
+    if(!editingId) return;
+    if(!confirm((editingBase?'下架':'删除')+'该模板？会从所有任务解除关联'+(editingBase?'，可在列表里恢复':'')+'。')) return;
+    window.TemplateStore.remove(editingId);
+    closeTplModal(); location.hash='#manage'; location.reload();
+  };
+  document.getElementById('tpl-manage-list').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const id=b.dataset.edit||b.dataset.del||b.dataset.restore;
+    if(b.dataset.edit){ openTplModal(id); return; }
+    if(b.dataset.restore){ window.TemplateStore.restore(id); location.hash='#manage'; location.reload(); return; }
+    if(b.dataset.del){
+      const c=findTpl(id); const isCustom=tplStore().custom.some(x=>x.id===id);
+      if(!confirm((isCustom?'删除':'下架')+'“'+(c?c.label:id)+'”？会从所有任务解除关联。')) return;
+      window.TemplateStore.remove(id); location.hash='#manage'; location.reload();
+    }
+  });
+  document.getElementById('tpl-export').onclick=()=>{
+    const blob=new Blob([JSON.stringify(window.TemplateStore.exportJSON(),null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='模板库_自定义_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  };
+  document.getElementById('tpl-import').onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{ window.TemplateStore.importJSON(JSON.parse(await f.text())); location.hash='#manage'; location.reload(); }
+    catch(err){ alert('导入失败：'+err.message); }
+    e.target.value='';
+  };
+
+  function coreHtml(){
+    const q=state.q.toLowerCase();
+    const arr=TPL.curated.filter(c=>!q||(c.label+c.tag+c.name).toLowerCase().includes(q));
+    return arr.map(c=>`<div class="tpl-card">
+      <div class="tag">${esc(c.tag)} · ${esc(c.kind)}</div>
+      <div class="nm">${esc(c.label)}</div>
+      <div class="p" title="${esc(c.path)}">${esc(String(c.path||'').replace(/^\.\.\//,''))}</div>
+      <div class="ft"><span class="ext">${esc((c.ext||'').toUpperCase())}</span><span>${esc(c.sizeText)}</span>
+      <span style="margin-left:auto"><a href="${fileHref(c.path)}" target="_blank" data-path="${esc(c.path)}" onclick="return PMU.openLocalPath(event,this)">打开</a> · <a href="javascript:void(0)" onclick="PMU.copyPath('${esc(c.path)}')">复制路径</a></span></div>
+    </div>`).join('')||'<div class="muted small">无匹配</div>';
+  }
+
+  function fileRow(f,flat){
+    return `<div class="frow">
+      <span class="ext">${esc((f.ext||'').toUpperCase())}</span>
+      <span class="fn" title="${esc(f.name)}">${esc(f.name)}</span>
+      ${flat?`<span class="folder-tag">${esc(f.folder)}</span>`:''}
+      <span class="sz">${esc(f.sizeText)}</span>
+      <span class="dt">${esc(f.mtime)}</span>
+      <span class="ops"><a href="${fileHref(f.path)}" target="_blank" data-path="${esc(f.path)}" onclick="return PMU.openLocalPath(event,this)">打开</a><button data-copy="${esc(f.path)}">复制路径</button></span>
+    </div>`;
+  }
+
+  function renderLib(){
+    const q=state.q.trim().toLowerCase();
+    let arr=TPL.files.filter(f=>{
+      if(state.onlyTpl&&!f.isTemplate) return false;
+      if(state.cat&&f.category!==state.cat) return false;
+      if(state.ext&&f.ext!==state.ext) return false;
+      if(q){
+        const hay=(f.name+' '+f.folder+' '+f.node).toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById('lib-count').textContent=`当前 ${arr.length} 个 / 全部 ${TPL.counts.all} 个`;
+    if(!arr.length){document.getElementById('lib').innerHTML='<div class="muted small" style="padding:20px">没有匹配的文件</div>';return;}
+    const filtering=q||state.cat||state.ext;
+    if(filtering){
+      document.getElementById('lib').innerHTML=`<div class="flat">${arr.slice(0,400).map(f=>fileRow(f,true)).join('')}</div>${arr.length>400?'<div class="muted small" style="padding:10px">仅显示前 400 条，请缩小搜索范围</div>':''}`;
+      return;
+    }
+    // 按文件夹折叠
+    const by={};
+    arr.forEach(f=>{(by[f.folder]=by[f.folder]||[]).push(f);});
+    const order=TPL.folders.map(x=>x.name).filter(n=>by[n]);
+    document.getElementById('lib').innerHTML=order.map((name,i)=>{
+      const fs=by[name]; const meta=TPL.folders.find(x=>x.name===name)||{};
+      const open=(meta.category==='23项成果'&&i<6)||state.q;
+      return `<details class="folder" ${open?'open':''}>
+        <summary><span class="arrow">▸</span><span class="fname">${esc(name)}</span><span class="cnt">${fs.length} 个${meta.category?' · '+esc(meta.category):''}</span></summary>
+        <div class="files">${fs.map(f=>fileRow(f,false)).join('')}</div>
+      </details>`;
+    }).join('');
+  }
+
+  // 事件委托：复制路径
+  document.getElementById('lib').addEventListener('click',e=>{
+    const b=e.target.closest('[data-copy]'); if(b){copyPath(b.dataset.copy);}
+  });
+
+  document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value;document.getElementById('core').innerHTML=coreHtml();renderLib();});
+  document.getElementById('cat').addEventListener('change',e=>{state.cat=e.target.value;renderLib();});
+  document.getElementById('ext').addEventListener('change',e=>{state.ext=e.target.value;renderLib();});
+  document.getElementById('onlyTpl').addEventListener('change',e=>{state.onlyTpl=e.target.checked;renderLib();});
+  document.getElementById('reset').onclick=()=>{
+    Object.assign(state,{q:'',cat:'',ext:'',onlyTpl:true});
+    document.getElementById('q').value='';document.getElementById('cat').value='';document.getElementById('ext').value='';document.getElementById('onlyTpl').checked=true;
+    document.getElementById('core').innerHTML=coreHtml();renderLib();
+  };
+
+  document.getElementById('core-count').textContent=TPL.counts.curated;
+  renderManager();
+  document.getElementById('core').innerHTML=coreHtml();
+  renderLib();
+})();
+</script>
+</body>
+</html>
